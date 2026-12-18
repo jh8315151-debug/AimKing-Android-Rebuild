@@ -50,3 +50,11 @@ Do not commit signing keys, passwords, API secrets, session tokens, or private u
 The initial native Android module now includes a launcher activity, persistent local settings for the reconstructed Lines / AutoPlay / AutoQueue controls, a Speed Mode reference screen, local installation identification, local settings export, and Premium / Reseller reference information. These local controls are not connected to the original protected game engine or original PAL/Firebase services and must not be represented as working in-game automation.
 
 The Android build is being verified through GitHub Actions. A successful debug build verifies compilation only; it does not establish game integration or release completeness.
+
+## Verified current state
+
+The Android app module has compiled successfully in GitHub Actions with `assembleDebug`. The workflow initializes Git using SHA-256 before checkout and installs Android API 35 plus build-tools 35.0.0. The run is a build check only; it is not a physical-device test or feature-completion sign-off.
+
+The local Data Manager now saves a versioned JSON file through Android's document picker and can restore supported local preferences from a selected backup. Restore validates each supported key and value range and never overwrites the current installation ID. This is separate from the original remote MainData / RPData service.
+
+See [Feature Completion Matrix](docs/FEATURE-COMPLETION-MATRIX.md) for the exact boundary between completed local work and features still blocked on original game-engine or service integration.
