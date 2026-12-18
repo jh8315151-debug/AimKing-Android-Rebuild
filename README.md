@@ -72,3 +72,8 @@ The unit-test and APK-build job now runs separately from Android emulator UI tes
 ## Offline AutoQueue Table Preview
 
 Open **AutoQueue → Table Choice → Offline Table Selection Preview**. Enter the coin balance you see in the game and one table per line in the form `name,entry coins,unlocked`, for example `London,1000,true`. The preview uses the selected Highest Table / Random Tables policy and the configured coin-limit percentage to list eligible choices. It validates names, amounts, unlock flags, duplicate entries, and a maximum of 30 rows. The preview is manual only; it does not read game state, authenticate to a service, or join a match.
+
+
+## Manual Aim Lines Overlay
+
+Enable **Lines → Enable Aim Lines** and grant Android's **Display over other apps** permission. The service shows a visible line over other apps with two draggable handles. Line width and transparency use the existing settings. A persistent Android notification indicates that the overlay is active. This is a manually placed guide only: it does not recognize balls, track table state, or automatically aim. Turning the switch off stops the service.
