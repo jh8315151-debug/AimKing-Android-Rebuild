@@ -7,12 +7,13 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 | Area | Current implementation | Verification boundary |
 |---|---|---|
 | Android app | Native Android application module and launcher | Compiles with the CI workflow; no physical-device validation yet |
-| Navigation | Home, Lines, AutoPlay, AutoQueue, Account, Speed, Devices, Data, Premium | Navigable screens; not yet a pixel-identical restoration |
+| Navigation | Home, Lines, AutoPlay, AutoQueue, Account, Speed, Devices, Data, Premium, FAQ | Navigable reconstructed screens; not yet a pixel-identical restoration |
 | Local preferences | Switches, sliders and choice controls persist using Android SharedPreferences | Local state only |
-| Device Manager | Stable local installation UUID, device/Android details, copy ID | No remote login, registration, revocation, or device-limit enforcement |
+| Device Manager | Stable local installation UUID, device/Android details, copy ID, share device details | Shared identifier is not the original encrypted FCode; no remote login, registration, revocation, or device-limit enforcement |
 | Data Manager | Versioned JSON export via document picker; restore validates known keys and ranges and preserves the current installation ID | Reconstruction preferences only; not original MainData/RPData records |
 | Premium / Reseller | Recovered reference labels and explanatory UI | No checkout, payment, reseller submission, or entitlement service |
-| CI | GitHub Actions SHA-256 checkout, Android API 35 SDK setup, Gradle assembleDebug, APK artifact upload | Green build proves compilation and artifact packaging only |
+| FAQ / Help | Answers recovered Google/Facebook login and VIP questions and states unavailable integrations | Informational only; no account or payment service is connected |
+| CI | GitHub Actions SHA-256 checkout, Android API 35 SDK setup, Gradle unit tests, assembleDebug, APK artifact upload | Latest recorded run passed unit tests, compilation, and artifact packaging; no physical-device validation |
 
 ## Release-blocking work still missing
 
