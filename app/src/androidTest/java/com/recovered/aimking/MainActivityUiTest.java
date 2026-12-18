@@ -91,6 +91,16 @@ public class MainActivityUiTest {
     }
 
     @Test
+    public void manualShotLabCalculatesAnOfflineDirectShot() {
+        onView(withText("Lines")).perform(click());
+        onView(withText("Open Manual Shot Lab")).perform(click());
+        onView(withText("Manual Shot Lab")).check(matches(isDisplayed()));
+        onView(withText("Cue Ball X: 180")).check(matches(isDisplayed()));
+        onView(withText("Find Best Direct Shot")).check(matches(isDisplayed()));
+        onView(withText(containsString("Best shot: object"))).check(matches(isDisplayed()));
+    }
+
+    @Test
     public void speedModeIsClearlyMarkedAsNotGameConnected() {
         onView(withText("Speed Mode")).perform(click());
         onView(withText("Enable Speed Mode")).check(matches(isDisplayed()));
