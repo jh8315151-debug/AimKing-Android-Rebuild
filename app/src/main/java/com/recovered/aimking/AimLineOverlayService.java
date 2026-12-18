@@ -93,6 +93,7 @@ public final class AimLineOverlayService extends Service {
 
     private void addOverlayViews() {
         lineView = new LineView(this);
+        lineView.setContentDescription("Manual aim line; drag the blue and yellow handles to reposition it.");
         lineParams = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.MATCH_PARENT,
@@ -184,10 +185,10 @@ public final class AimLineOverlayService extends Service {
 
     private void refreshLine() {
         if (lineView == null) return;
-        int startX = prefs.getInt("line_start_x", screenWidth / 4);
-        int startY = prefs.getInt("line_start_y", screenHeight / 2);
-        int endX = prefs.getInt("line_end_x", (screenWidth * 3) / 4);
-        int endY = prefs.getInt("line_end_y", screenHeight / 2);
+        int startX = clamp(prefs.getInt("line_start_x", screenWidth / 4), 0, screenWidth);
+        int startY = clamp(prefs.getInt("line_start_y", screenHeight / 2), 0, screenHeight);
+        int endX = clamp(prefs.getInt("line_end_x", (screenWidth * 3) / 4), 0, screenWidth);
+        int endY = clamp(prefs.getInt("line_end_y", screenHeight / 2), 0, screenHeight);
         lineView.setLine(startX, startY, endX, endY,
                 Math.max(1, prefs.getInt("lines_width", 5)),
                 clamp(prefs.getInt("lines_transparency", 0), 0, 100));
