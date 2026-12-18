@@ -777,7 +777,7 @@ public class MainActivity extends Activity {
                 }
                 ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
                         .setPrimaryClip(ClipData.newPlainText("New AimKing license key", key));
-                note("New key: " + key + "\\nCopied to clipboard. Store it safely; it is only redeemable on this installation.");
+                note("New key: " + key + "\nCopied to clipboard. Store it safely; it is only redeemable on this installation.");
                 Toast.makeText(this, "New license key copied.", Toast.LENGTH_LONG).show();
             });
             content.addView(generate);
