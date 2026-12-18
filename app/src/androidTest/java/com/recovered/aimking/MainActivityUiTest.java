@@ -56,7 +56,7 @@ public class MainActivityUiTest {
         onView(withText(containsString("Game Type"))).check(matches(isDisplayed()));
         onView(withText("Stop at Coin Target")).check(matches(isDisplayed()));
         onView(withText("Queue Limit")).check(matches(isDisplayed()));
-        onView(withText("Coin Unit")).check(matches(isDisplayed()));
+        onView(withText(containsString("Coin Unit"))).check(matches(isDisplayed()));
 
         onView(withText("Table Choice")).perform(click());
         onView(withText("Random Tables")).perform(click());
@@ -75,13 +75,16 @@ public class MainActivityUiTest {
         onView(withText("Device Manager")).perform(click());
         onView(withText("Copy Installation ID")).check(matches(isDisplayed()));
 
+        onView(withText("Home")).perform(click());
         onView(withText("Data Manager")).perform(click());
         onView(withText("Save Settings Backup")).check(matches(isDisplayed()));
         onView(withText("Restore Settings Backup")).check(matches(isDisplayed()));
 
+        onView(withText("Home")).perform(click());
         onView(withText("Premium / Reseller")).perform(click());
         onView(withText("Premium / Reseller")).check(matches(isDisplayed()));
 
+        onView(withText("Home")).perform(click());
         onView(withText("FAQ / Help")).perform(click());
         onView(withText("Google login failed?")).check(matches(isDisplayed()));
         onView(withText("Do Aim Lines, AutoPlay, AutoQueue or Speed Mode run?")).check(matches(isDisplayed()));
