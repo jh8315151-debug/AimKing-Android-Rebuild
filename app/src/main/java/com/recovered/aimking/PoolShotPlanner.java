@@ -3,6 +3,8 @@ package com.recovered.aimking;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Independent direct-shot geometry for a standard pocket billiards table.
@@ -21,6 +23,10 @@ public final class PoolShotPlanner {
         public final double y;
 
         public Point(double x, double y) {
+            if (Double.isNaN(x) || Double.isInfinite(x)
+                    || Double.isNaN(y) || Double.isInfinite(y)) {
+                throw new IllegalArgumentException("Point coordinates must be finite");
+            }
             this.x = x;
             this.y = y;
         }
@@ -121,8 +127,12 @@ public final class PoolShotPlanner {
         if (!table.containsBallCenter(cueBall.center)) return Collections.emptyList();
 
         List<Ball> all = new ArrayList<>();
+        Set<String> ballIds = new HashSet<>();
         for (Ball ball : balls) {
             if (ball == null) continue;
+            if (!ballIds.add(ball.id)) {
+                throw new IllegalArgumentException("Ball IDs must be unique");
+            }
             if (!ball.id.equals(cueBall.id)) all.add(ball);
         }
 
