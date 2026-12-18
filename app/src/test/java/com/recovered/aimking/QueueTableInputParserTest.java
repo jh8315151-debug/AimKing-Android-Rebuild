@@ -12,8 +12,8 @@ import org.junit.Test;
 public class QueueTableInputParserTest {
     @Test
     public void parsesValidRowsAndPreservesUnlockedState() {
-        List<QueueSelectionPlanner.TableOption> tables =
-                QueueTableInputParser.parse("London,1000,true\\nMoscow,5000,false");
+        String input = "London,1000,true" + System.lineSeparator() + "Moscow,5000,false";
+        List<QueueSelectionPlanner.TableOption> tables = QueueTableInputParser.parse(input);
 
         assertEquals(2, tables.size());
         assertEquals("London", tables.get(0).id);
@@ -25,8 +25,9 @@ public class QueueTableInputParserTest {
 
     @Test
     public void ignoresBlankLinesAndTrimsFields() {
-        List<QueueSelectionPlanner.TableOption> tables =
-                QueueTableInputParser.parse("  London , 1000 , true  \\n\\n  Moscow, 2000, false ");
+        String input = "  London , 1000 , true  " + System.lineSeparator()
+                + System.lineSeparator() + "  Moscow, 2000, false ";
+        List<QueueSelectionPlanner.TableOption> tables = QueueTableInputParser.parse(input);
         assertEquals(2, tables.size());
         assertEquals("London", tables.get(0).id);
         assertEquals(2000L, tables.get(1).entryCoins);
@@ -38,14 +39,14 @@ public class QueueTableInputParserTest {
         assertInvalid("London,1000");
         assertInvalid("London,1000,maybe");
         assertInvalid("London,-1,true");
-        assertInvalid("London,1000,true\\nLondon,2000,false");
+        assertInvalid("London,1000,true" + System.lineSeparator() + "London,2000,false");
     }
 
     @Test
     public void rejectsExcessiveTableCount() {
         StringBuilder rows = new StringBuilder();
         for (int i = 1; i <= 31; i++) {
-            if (i > 1) rows.append('\\n');
+            if (i > 1) rows.append(System.lineSeparator());
             rows.append("Table").append(i).append(",100,true");
         }
         assertInvalid(rows.toString());
