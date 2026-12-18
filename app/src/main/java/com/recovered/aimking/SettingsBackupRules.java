@@ -13,8 +13,7 @@ final class SettingsBackupRules {
                 try {
                     int index = Integer.parseInt(parts[2]);
                     return index >= 1 && index <= 8
-                            && isIntInRange(value, "x".equals(parts[3]) ? 20 : 20,
-                                    "x".equals(parts[3]) ? 980 : 480);
+                            && isIntInRange(value, 20, "x".equals(parts[3]) ? 980 : 480);
                 } catch (NumberFormatException ignored) {
                     return false;
                 }
