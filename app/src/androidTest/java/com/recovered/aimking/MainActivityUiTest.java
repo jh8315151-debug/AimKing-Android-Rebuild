@@ -2,6 +2,7 @@ package com.recovered.aimking;
 
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
@@ -97,7 +98,7 @@ public class MainActivityUiTest {
         onView(withText("Manual Shot Lab")).check(matches(isDisplayed()));
         onView(withText("Cue Ball X: 180")).check(matches(isDisplayed()));
         onView(withText("Find Best Direct Shot")).check(matches(isDisplayed()));
-        onView(withText(containsString("Best shot: object"))).check(matches(isDisplayed()));
+        onView(withText(containsString("Best shot: object"))).perform(scrollTo()).check(matches(isDisplayed()));
     }
 
     @Test
