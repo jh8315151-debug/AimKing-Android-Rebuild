@@ -67,7 +67,7 @@ public final class ShotCanvasView extends View {
             float[] ghost = map(candidate.cueAimPoint, left, top, scale);
             float[] pocket = map(candidate.objectBallTarget, left, top, scale);
             float[] cue = map(cueBall.center, left, top, scale);
-            float[] object = findObject(candidate.objectBallId);
+            PoolShotPlanner.Point object = findObject(candidate.objectBallId);
             if (object != null) {
                 float[] objectPoint = map(object, left, top, scale);
                 paint.setStyle(Paint.Style.STROKE);
