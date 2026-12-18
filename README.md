@@ -55,14 +55,14 @@ GitHub Actions now builds and uploads the debug APK in a dedicated job, independ
 
 The Android app module has passed the GitHub Actions unit-test task and compiled successfully with `assembleDebug`. The workflow initializes Git using SHA-256 before checkout and installs Android API 35 plus build-tools 35.0.0. The latest recorded run also uploaded the APK artifact. This verifies the app's build and backup allow-list tests only; it is not a physical-device test or feature-completion sign-off.
 
-The local Data Manager now saves a versioned JSON file through Android's document picker and can restore supported local preferences from a selected backup. Restore validates each supported key and value range and never overwrites the current installation ID. This is separate from the original remote MainData / RPData service.
+The local Data Manager now saves a versioned JSON file through Android's document picker and can restore supported local preferences from a selected backup. Restore validates each supported key and value range—including additional shot-ball coordinates—and never overwrites the current installation ID. This is separate from the original remote MainData / RPData service.
 
 See [Feature Completion Matrix](docs/FEATURE-COMPLETION-MATRIX.md) for the exact boundary between completed local work and features still blocked on original game-engine or service integration.
 
 
 ## Manual Shot Lab
 
-Open **Lines → Open Manual Shot Lab** to adjust the cue-ball and object-ball coordinates on a 1000 × 500 table. The app evaluates direct shots to six pockets, rejects obstructed paths, ranks the remaining candidates, and draws the top path. The four coordinates are saved in local settings and included in validated settings backups. This is an offline calculator; it does not capture the game screen, detect live balls, render over another app, or execute a shot.
+Open **Lines → Open Manual Shot Lab** to adjust the cue-ball and object-ball positions on a 1000 × 500 table. Drag balls directly or use the coordinate sliders. Add up to eight extra object balls to act as targets or blockers. The app evaluates direct shots to six pockets, rejects obstructed paths, ranks the remaining candidates, and draws the top path. Ball positions are saved in local settings and included in validated settings backups. Geometry checks reject non-finite coordinates and duplicate ball identifiers. This is an offline calculator; it does not capture the game screen, detect live balls, render over another app, or execute a shot.
 
 ## Build pipeline
 
