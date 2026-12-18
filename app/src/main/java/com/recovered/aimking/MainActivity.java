@@ -441,7 +441,7 @@ public class MainActivity extends Activity {
         tableInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         tableInput.setTextColor(Color.WHITE);
         tableInput.setHintTextColor(Color.LTGRAY);
-        tableInput.setHint("One table per line, for example:\\nLondon,1000,true\\nMoscow,5000,false");
+        tableInput.setHint("One table per line, for example:\nLondon,1000,true\nMoscow,5000,false");
         content.addView(tableInput, new LinearLayout.LayoutParams(-1, -2));
 
         TextView previewResult = text("Enter your values and tap Preview.", 14, true);
@@ -481,6 +481,9 @@ public class MainActivity extends Activity {
                     if (!"true".equalsIgnoreCase(unlockedText)
                             && !"false".equalsIgnoreCase(unlockedText)) {
                         throw new IllegalArgumentException("Unlocked must be true or false for " + id + ".");
+                    }
+                    if (available.size() >= 30) {
+                        throw new IllegalArgumentException("Enter no more than 30 tables at a time.");
                     }
                     available.add(new QueueSelectionPlanner.TableOption(
                             id, entryCoins, Boolean.parseBoolean(unlockedText)));
