@@ -156,7 +156,7 @@ public class MainActivityUiTest {
         onView(withContentDescription("Queue preview balance"))
                 .perform(scrollTo(), replaceText("1000"), closeSoftKeyboard());
         onView(withContentDescription("Queue preview table data"))
-                .perform(scrollTo(), replaceText("London,800,true\\nMoscow,1200,true\\nTokyo,500,false"), closeSoftKeyboard());
+                .perform(scrollTo(), replaceText("London,800,true\nMoscow,1200,true\nTokyo,500,false"), closeSoftKeyboard());
         onView(withText("Preview Table Selection")).perform(scrollTo(), click());
         onView(withText(containsString("London"))).perform(scrollTo()).check(matches(isDisplayed()));
         onView(withText(containsString("Moscow"))).check(doesNotExist());
