@@ -155,6 +155,7 @@ public class MainActivityUiTest {
     public void offlineQueuePreviewFiltersByBalanceAndUnlockStatus() {
         onView(withText("AutoQueue")).perform(click());
         onView(withText("Table Choice")).perform(click());
+        onView(withText("Highest Table")).perform(scrollTo(), click());
         onView(withContentDescription("Queue preview balance"))
                 .perform(scrollTo(), replaceText("1000"), closeSoftKeyboard());
         onView(withContentDescription("Queue preview table data"))
