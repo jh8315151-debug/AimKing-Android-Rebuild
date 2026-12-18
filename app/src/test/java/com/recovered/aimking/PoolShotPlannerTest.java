@@ -85,6 +85,39 @@ public class PoolShotPlannerTest {
     }
 
     @Test
+    public void rejectsNonFiniteCoordinates() {
+        try {
+            new PoolShotPlanner.Point(Double.NaN, 10);
+            fail("Expected NaN coordinates to be rejected");
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
+        try {
+            new PoolShotPlanner.Point(10, Double.POSITIVE_INFINITY);
+            fail("Expected infinite coordinates to be rejected");
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
+    }
+
+    @Test
+    public void rejectsDuplicateBallIds() {
+        PoolShotPlanner.Table table = straightTable();
+        PoolShotPlanner.Ball cue = new PoolShotPlanner.Ball("cue",
+                new PoolShotPlanner.Point(40, 25));
+        PoolShotPlanner.Ball first = new PoolShotPlanner.Ball("eight",
+                new PoolShotPlanner.Point(60, 25));
+        PoolShotPlanner.Ball duplicate = new PoolShotPlanner.Ball("eight",
+                new PoolShotPlanner.Point(70, 25));
+        try {
+            PoolShotPlanner.findDirectShots(table, cue, Arrays.asList(first, duplicate));
+            fail("Expected duplicate ball IDs to be rejected");
+        } catch (IllegalArgumentException expected) {
+            // expected
+        }
+    }
+
+    @Test
     public void validatesTableAndPocketInputs() {
         try {
             new PoolShotPlanner.Table(0, 50, 2,
