@@ -1,0 +1,86 @@
+package com.recovered.aimking;
+
+import static androidx.test.espresso.Espresso.onView;
+import static androidx.test.espresso.action.ViewActions.click;
+import static androidx.test.espresso.assertion.ViewAssertions.matches;
+import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
+import static androidx.test.espresso.matcher.ViewMatchers.withText;
+
+import androidx.test.ext.junit.rules.ActivityScenarioRule;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+
+import org.junit.Rule;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+@RunWith(AndroidJUnit4.class)
+public class MainActivityUiTest {
+    @Rule
+    public ActivityScenarioRule<MainActivity> activityRule =
+            new ActivityScenarioRule<>(MainActivity.class);
+
+    @Test
+    public void homeScreenLaunchesAndShowsRecoveredNavigation() {
+        onView(withText("Workspace")).check(matches(isDisplayed()));
+        onView(withText("Speed Mode")).check(matches(isDisplayed()));
+        onView(withText("Device Manager")).check(matches(isDisplayed()));
+        onView(withText("Data Manager")).check(matches(isDisplayed()));
+        onView(withText("Premium / Reseller")).check(matches(isDisplayed()));
+        onView(withText("FAQ / Help")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void aimLinesDisplayAndPrivacyTabsOpen() {
+        onView(withText("Lines")).perform(click());
+        onView(withText("Enable Aim Lines")).check(matches(isDisplayed()));
+        onView(withText("Privacy")).perform(click());
+        onView(withText("Hide Stream")).check(matches(isDisplayed()));
+        onView(withText("Show HideRecord")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void autoPlayGeneralAndBreakShotTabsOpen() {
+        onView(withText("AutoPlay")).perform(click());
+        onView(withText("Enable AutoPlay")).check(matches(isDisplayed()));
+        onView(withText("Break Shot")).perform(click());
+        onView(withText("Enable First Snooker Shot")).check(matches(isDisplayed()));
+        onView(withText("Shot Style")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void autoQueueControlsAreReachable() {
+        onView(withText("AutoQueue")).perform(click());
+        onView(withText("Enable AutoQueue")).check(matches(isDisplayed()));
+        onView(withText("Game Type")).check(matches(isDisplayed()));
+        onView(withText("Stop at Coin Target")).check(matches(isDisplayed()));
+        onView(withText("Selected Tables")).check(matches(isDisplayed()));
+        onView(withText("Auto Open Victory Box")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void secondaryScreensAreReachableFromHome() {
+        onView(withText("Device Manager")).perform(click());
+        onView(withText("Copy Installation ID")).check(matches(isDisplayed()));
+
+        onView(withText("Data Manager")).perform(click());
+        onView(withText("Save Settings Backup")).check(matches(isDisplayed()));
+        onView(withText("Restore Settings Backup")).check(matches(isDisplayed()));
+
+        onView(withText("Premium / Reseller")).perform(click());
+        onView(withText("Premium / Reseller")).check(matches(isDisplayed()));
+
+        onView(withText("FAQ / Help")).perform(click());
+        onView(withText("Google login failed?")).check(matches(isDisplayed()));
+        onView(withText("Do Aim Lines, AutoPlay, AutoQueue or Speed Mode run?")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void speedModeIsClearlyMarkedAsNotGameConnected() {
+        onView(withText("Speed Mode")).perform(click());
+        onView(withText("Enable Speed Mode")).check(matches(isDisplayed()));
+        onView(withText(
+                "The original Speed Mode communicates with the protected AimLine client engine. " +
+                "This switch currently stores a local preference only and does not change game speed."
+        )).check(matches(isDisplayed()));
+    }
+}
