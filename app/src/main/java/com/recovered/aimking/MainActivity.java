@@ -156,7 +156,7 @@ public class MainActivity extends Activity {
                     prefs.edit().putString("installation_id", deviceId).apply();
                 }
                 final String localDeviceId = deviceId;
-                note("This installation\\n" + Build.MANUFACTURER + " " + Build.MODEL + "\\nAndroid " + Build.VERSION.RELEASE + "\\nLocal installation ID: " + localDeviceId);
+                note("This installation\n" + Build.MANUFACTURER + " " + Build.MODEL + "\nAndroid " + Build.VERSION.RELEASE + "\nLocal installation ID: " + localDeviceId);
                 Button copyDevice = new Button(this);
                 copyDevice.setText("Copy Installation ID");
                 copyDevice.setOnClickListener(v -> {
