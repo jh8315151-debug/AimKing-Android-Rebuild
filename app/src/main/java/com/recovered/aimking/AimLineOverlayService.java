@@ -28,6 +28,7 @@ import android.view.WindowManager;
 public final class AimLineOverlayService extends Service {
     private static final String CHANNEL_ID = "aimking_manual_aim_guide";
     private static final String ACTION_STOP = "com.recovered.aimking.STOP_MANUAL_AIM_LINE";
+    private static final String ACTION_REFRESH = "com.recovered.aimking.REFRESH_MANUAL_AIM_LINE";
     private static final int NOTIFICATION_ID = 3681;
     private static final int PREFS_MODE = Context.MODE_PRIVATE;
 
@@ -70,6 +71,12 @@ public final class AimLineOverlayService extends Service {
         }
         startForeground(NOTIFICATION_ID, buildNotification());
         try {
+            if (intent != null && ACTION_REFRESH.equals(intent.getAction()) && viewsAdded) {
+                removeView(endHandle);
+                removeView(startHandle);
+                removeView(lineView);
+                viewsAdded = false;
+            }
             if (!viewsAdded) addOverlayViews();
             refreshLine();
             prefs.edit().putBoolean("aim_line_overlay_running", true).apply();
@@ -138,7 +145,8 @@ public final class AimLineOverlayService extends Service {
                 overlayWindowType(),
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                         | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                        | secureOverlayFlag(),
                 PixelFormat.TRANSLUCENT);
         lineParams.gravity = Gravity.TOP | Gravity.LEFT;
         // Keep combined overlay opacity below Android 12's default 0.8 touch pass-through limit.
@@ -159,6 +167,11 @@ public final class AimLineOverlayService extends Service {
         attachDrag(startHandle, startParams, true);
         attachDrag(endHandle, endParams, false);
         viewsAdded = true;
+    }
+
+    private int secureOverlayFlag() {
+        return prefs.getBoolean("lines_hide_stream", false)
+                ? WindowManager.LayoutParams.FLAG_SECURE : 0;
     }
 
     private WindowManager.LayoutParams handleParams(int centerX, int centerY) {
