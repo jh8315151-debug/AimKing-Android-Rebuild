@@ -519,7 +519,7 @@ public class MainActivity extends Activity {
                     StringBuilder summary = new StringBuilder("Eligible tables (")
                             .append(choices.size()).append("):");
                     for (QueueSelectionPlanner.TableOption choice : choices) {
-                        summary.append('\\n').append("• ").append(choice.id)
+                        summary.append((char) 10).append("• ").append(choice.id)
                                 .append(" — ").append(choice.entryCoins).append(" coins");
                     }
                     previewResult.setText(summary.toString());
