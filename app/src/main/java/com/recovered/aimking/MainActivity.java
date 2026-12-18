@@ -19,6 +19,8 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import java.util.UUID;
 import java.util.Map;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
     private LinearLayout content;
@@ -100,6 +102,10 @@ public class MainActivity extends Activity {
             case "Home":
                 section("Workspace");
                 note("This is the Android reconstruction foundation. Settings are saved locally. Game-engine and original service connections are not yet integrated.");
+                menuButton("Speed Mode", "Speed");
+                menuButton("Device Manager", "Devices");
+                menuButton("Data Manager", "Data");
+                menuButton("Premium / Reseller", "Premium");
                 section("Recovered feature areas");
                 note("Speed Mode • Aim Lines • AutoPlay • AutoQueue • Device Manager • Data Manager • Premium / Reseller");
                 break;
@@ -166,22 +172,19 @@ public class MainActivity extends Activity {
                 Button export = new Button(this);
                 export.setText("Share Settings Backup");
                 export.setOnClickListener(v -> {
-                    StringBuilder json = new StringBuilder("{\\n");
-                    Map<String, ?> all = prefs.getAll();
-                    int index = 0;
-                    for (Map.Entry<String, ?> entry : all.entrySet()) {
-                        if (index++ > 0) json.append(",\\n");
-                        json.append("  \\"").append(entry.getKey()).append("\\": \\"")
-                            .append(String.valueOf(entry.getValue()).replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\""))
-                            .append("\\"");
+                    try {
+                        JSONObject json = new JSONObject();
+                        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+                            json.put(entry.getKey(), entry.getValue());
+                        }
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("application/json");
+                        send.putExtra(Intent.EXTRA_SUBJECT, "AimKing settings backup");
+                        send.putExtra(Intent.EXTRA_TEXT, json.toString(2));
+                        startActivity(Intent.createChooser(send, "Share settings backup"));
+                    } catch (JSONException error) {
+                        note("Settings backup failed: " + error.getMessage());
                     }
-                    json.append("\\n}");
-                    Intent send = new Intent(Intent.ACTION_SEND);
-                    send.setType("application/json");
-                    send.putExtra(Intent.EXTRA_SUBJECT, "AimKing settings backup");
-                    send.putExtra(Intent.EXTRA_TEXT, json.toString());
-                    startActivity(Intent.createChooser(send, "Share settings backup"));
-                });
                 content.addView(export);
                 note("This exports this reconstruction's local preferences only. It does not access or edit the original AimKing MainData / RPData records.");
                 break;
