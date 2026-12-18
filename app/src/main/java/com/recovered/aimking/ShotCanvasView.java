@@ -5,6 +5,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.view.View;
+import android.view.MotionEvent;
 
 import java.util.Collections;
 import java.util.List;
@@ -16,6 +17,16 @@ public final class ShotCanvasView extends View {
     private PoolShotPlanner.Ball cueBall;
     private List<PoolShotPlanner.Ball> balls = Collections.emptyList();
     private PoolShotPlanner.ShotCandidate candidate;
+    private OnBallMovedListener moveListener;
+    private String movingBallId;
+
+    public interface OnBallMovedListener {
+        void onBallMoved(String ballId, int x, int y);
+    }
+
+    public void setOnBallMovedListener(OnBallMovedListener listener) {
+        moveListener = listener;
+    }
 
     public ShotCanvasView(Context context) {
         super(context);
@@ -32,6 +43,47 @@ public final class ShotCanvasView extends View {
         this.balls = balls == null ? Collections.<PoolShotPlanner.Ball>emptyList() : balls;
         this.candidate = candidate;
         invalidate();
+    }
+
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        if (table == null || cueBall == null) return false;
+        float padding = 28f;
+        float scale = Math.min((getWidth() - padding * 2f) / (float) table.width,
+                (getHeight() - padding * 2f) / (float) table.height);
+        if (scale <= 0) return false;
+        float left = (getWidth() - table.width * scale) / 2f;
+        float top = (getHeight() - table.height * scale) / 2f;
+        if (event.getAction() == MotionEvent.ACTION_DOWN) {
+            float[] cue = map(cueBall.center, left, top, scale);
+            float radius = (float) table.ballRadius * scale * 2.2f;
+            if (distance(event.getX(), event.getY(), cue[0], cue[1]) <= radius) {
+                movingBallId = cueBall.id;
+                return true;
+            }
+            for (PoolShotPlanner.Ball ball : balls) {
+                float[] point = map(ball.center, left, top, scale);
+                if (distance(event.getX(), event.getY(), point[0], point[1]) <= radius) {
+                    movingBallId = ball.id;
+                    return true;
+                }
+            }
+            return false;
+        }
+        if (event.getAction() == MotionEvent.ACTION_MOVE && movingBallId != null) {
+            int x = Math.max((int) table.ballRadius, Math.min((int) (table.width - table.ballRadius), Math.round((event.getX() - left) / scale)));
+            int y = Math.max((int) table.ballRadius, Math.min((int) (table.height - table.ballRadius), Math.round((event.getY() - top) / scale)));
+            if (moveListener != null) moveListener.onBallMoved(movingBallId, x, y);
+            return true;
+        }
+        if (event.getAction() == MotionEvent.ACTION_UP || event.getAction() == MotionEvent.ACTION_CANCEL) {
+            movingBallId = null;
+            return true;
+        }
+        return true;
+    }
+
+    private float distance(float x1, float y1, float x2, float y2) {
+        return (float) Math.hypot(x2 - x1, y2 - y1);
     }
 
     @Override protected void onDraw(Canvas canvas) {
