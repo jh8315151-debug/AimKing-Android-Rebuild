@@ -9,7 +9,7 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
-import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
+import static org.hamcrest.Matchers.not;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.assertFalse;
@@ -158,9 +158,12 @@ public class MainActivityUiTest {
         onView(withContentDescription("Queue preview table data"))
                 .perform(scrollTo(), replaceText("London,800,true\nMoscow,1200,true\nTokyo,500,false"), closeSoftKeyboard());
         onView(withText("Preview Table Selection")).perform(scrollTo(), click());
-        onView(withText(containsString("London"))).perform(scrollTo()).check(matches(isDisplayed()));
-        onView(withText(containsString("Moscow"))).check(doesNotExist());
-        onView(withText(containsString("Tokyo"))).check(doesNotExist());
+        onView(withContentDescription("Queue preview result"))
+                .perform(scrollTo()).check(matches(withText(containsString("London"))));
+        onView(withContentDescription("Queue preview result"))
+                .check(matches(withText(not(containsString("Moscow")))));
+        onView(withContentDescription("Queue preview result"))
+                .check(matches(withText(not(containsString("Tokyo")))));
     }
 
     @Test
