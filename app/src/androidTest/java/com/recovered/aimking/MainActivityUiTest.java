@@ -3,9 +3,13 @@ package com.recovered.aimking;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.scrollTo;
+import static androidx.test.espresso.action.ViewActions.replaceText;
+import static androidx.test.espresso.action.ViewActions.closeSoftKeyboard;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
+import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
+import static androidx.test.espresso.assertion.ViewAssertions.doesNotExist;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.assertFalse;
@@ -143,6 +147,20 @@ public class MainActivityUiTest {
         onView(withText("Additional Object Balls  •  1 / 8")).check(matches(isDisplayed()));
         onView(withText("Remove Last")).perform(scrollTo(), click());
         onView(withText("Additional Object Balls  •  0 / 8")).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void offlineQueuePreviewFiltersByBalanceAndUnlockStatus() {
+        onView(withText("AutoQueue")).perform(click());
+        onView(withText("Table Choice")).perform(click());
+        onView(withContentDescription("Queue preview balance"))
+                .perform(scrollTo(), replaceText("1000"), closeSoftKeyboard());
+        onView(withContentDescription("Queue preview table data"))
+                .perform(scrollTo(), replaceText("London,800,true\\nMoscow,1200,true\\nTokyo,500,false"), closeSoftKeyboard());
+        onView(withText("Preview Table Selection")).perform(scrollTo(), click());
+        onView(withText(containsString("London"))).perform(scrollTo()).check(matches(isDisplayed()));
+        onView(withText(containsString("Moscow"))).check(doesNotExist());
+        onView(withText(containsString("Tokyo"))).check(doesNotExist());
     }
 
     @Test
