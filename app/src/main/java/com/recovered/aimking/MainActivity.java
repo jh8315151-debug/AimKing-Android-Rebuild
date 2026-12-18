@@ -181,6 +181,44 @@ public class MainActivity extends Activity {
         coordinateSlider("shot_object_x", "Object Ball X", 20, 980, 560);
         coordinateSlider("shot_object_y", "Object Ball Y", 20, 480, 250);
 
+        int extraCount = prefs.getInt("shot_extra_count", 0);
+        section("Additional Object Balls  •  " + extraCount + " / 8");
+        LinearLayout ballActions = new LinearLayout(this);
+        Button addBall = new Button(this);
+        addBall.setText("Add Ball");
+        addBall.setAllCaps(false);
+        addBall.setEnabled(extraCount < 8);
+        addBall.setOnClickListener(v -> {
+            int next = prefs.getInt("shot_extra_count", 0) + 1;
+            int[] startX = {390, 700, 820, 320, 640, 500, 760, 220};
+            int[] startY = {360, 140, 360, 120, 400, 80, 250, 420};
+            prefs.edit()
+                    .putInt("shot_extra_" + next + "_x", startX[next - 1])
+                    .putInt("shot_extra_" + next + "_y", startY[next - 1])
+                    .putInt("shot_extra_count", next)
+                    .apply();
+            show("ShotLab");
+        });
+        Button removeBall = new Button(this);
+        removeBall.setText("Remove Last");
+        removeBall.setAllCaps(false);
+        removeBall.setEnabled(extraCount > 0);
+        removeBall.setOnClickListener(v -> {
+            int count = prefs.getInt("shot_extra_count", 0);
+            if (count > 0) {
+                prefs.edit()
+                        .remove("shot_extra_" + count + "_x")
+                        .remove("shot_extra_" + count + "_y")
+                        .putInt("shot_extra_count", count - 1)
+                        .apply();
+                show("ShotLab");
+            }
+        });
+        ballActions.addView(addBall, new LinearLayout.LayoutParams(0, 48, 1));
+        ballActions.addView(removeBall, new LinearLayout.LayoutParams(0, 48, 1));
+        content.addView(ballActions);
+        note("Every added ball can be dragged. The planner considers each object ball as a target and checks whether other balls block either path.");
+
         Button calculate = new Button(this);
         calculate.setText("Find Best Direct Shot");
         calculate.setAllCaps(false);
@@ -193,6 +231,16 @@ public class MainActivity extends Activity {
                 prefs.edit().putInt("shot_cue_x", x).putInt("shot_cue_y", y).apply();
             } else if ("object".equals(ballId)) {
                 prefs.edit().putInt("shot_object_x", x).putInt("shot_object_y", y).apply();
+            } else if (ballId.startsWith("extra-")) {
+                try {
+                    int index = Integer.parseInt(ballId.substring("extra-".length()));
+                    if (index >= 1 && index <= 8) {
+                        String prefix = "shot_extra_" + index;
+                        prefs.edit().putInt(prefix + "_x", x).putInt(prefix + "_y", y).apply();
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Ignore unexpected IDs from the drawing view.
+                }
             }
             updateShotPreview();
         });
@@ -243,6 +291,14 @@ public class MainActivity extends Activity {
                 new PoolShotPlanner.Point(prefs.getInt("shot_object_x", 560), prefs.getInt("shot_object_y", 250)));
         List<PoolShotPlanner.Ball> balls = new ArrayList<>();
         balls.add(object);
+        int extraCount = Math.max(0, Math.min(8, prefs.getInt("shot_extra_count", 0)));
+        for (int index = 1; index <= extraCount; index++) {
+            String prefix = "shot_extra_" + index;
+            PoolShotPlanner.Point center = new PoolShotPlanner.Point(
+                    prefs.getInt(prefix + "_x", 390),
+                    prefs.getInt(prefix + "_y", 360));
+            balls.add(new PoolShotPlanner.Ball("extra-" + index, center));
+        }
         List<PoolShotPlanner.ShotCandidate> candidates = PoolShotPlanner.findDirectShots(table, cue, balls);
         PoolShotPlanner.ShotCandidate best = candidates.isEmpty() ? null : candidates.get(0);
         shotCanvasView.setShot(table, cue, balls, best);
