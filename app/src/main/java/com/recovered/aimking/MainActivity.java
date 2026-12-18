@@ -20,6 +20,8 @@ import android.os.Build;
 import java.util.UUID;
 import java.util.Map;
 import java.util.Iterator;
+import java.util.ArrayList;
+import java.util.List;
 import org.json.JSONObject;
 import android.net.Uri;
 import android.widget.Toast;
@@ -105,6 +107,8 @@ public class MainActivity extends Activity {
     private String autoPlaySubTab = "General";
     private String autoQueueSubTab = "Coin Limit";
     private String currentTab = "Home";
+    private ShotCanvasView shotCanvasView;
+    private TextView shotResultView;
     private void subTabs(String page, String active, String[] labels) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -134,11 +138,88 @@ public class MainActivity extends Activity {
             slider("lines_transparency", "Line Transparency (%)", 0, 100, 0);
         } else {
             toggle("lines_hide_stream", "Hide Stream", false);
-            note("Hide overlays from screen capture.");
+            note("Hide overlays from screen capture is a saved preference; Android screen-capture exclusion is not active in this build.");
             toggle("lines_hide_record", "Show HideRecord", false);
-            note("Show the recording privacy control.");
+            note("Show the recording privacy control is saved locally; no floating recording control is connected.");
         }
-        note("Direct-shot geometry is implemented and unit-tested for supplied ball coordinates. No live game-state feed or aim-line overlay is connected.");
+        menuButton("Open Manual Shot Lab", "ShotLab");
+        note("The Manual Shot Lab calculates and draws direct shots from coordinates you enter. It is offline and does not read the live game or draw over another app.");
+    }
+
+    private void buildShotLab() {
+        section("Manual Shot Lab");
+        note("Offline billiards calculator. Adjust the ball centres on the 1000 × 500 table, then review the best collision-free direct shot.");
+        coordinateSlider("shot_cue_x", "Cue Ball X", 20, 980, 180);
+        coordinateSlider("shot_cue_y", "Cue Ball Y", 20, 480, 250);
+        coordinateSlider("shot_object_x", "Object Ball X", 20, 980, 560);
+        coordinateSlider("shot_object_y", "Object Ball Y", 20, 480, 250);
+
+        Button calculate = new Button(this);
+        calculate.setText("Find Best Direct Shot");
+        calculate.setAllCaps(false);
+        calculate.setOnClickListener(v -> updateShotPreview());
+        content.addView(calculate);
+
+        shotCanvasView = new ShotCanvasView(this);
+        LinearLayout.LayoutParams canvasParams = new LinearLayout.LayoutParams(-1, 250);
+        canvasParams.topMargin = 12;
+        canvasParams.bottomMargin = 12;
+        content.addView(shotCanvasView, canvasParams);
+        shotResultView = text("", 14, true);
+        content.addView(shotResultView);
+        updateShotPreview();
+    }
+
+    private void coordinateSlider(String key, String label, int min, int max, int fallback) {
+        int initial = Math.max(min, Math.min(max, prefs.getInt(key, fallback)));
+        TextView title = text(label + ": " + initial, 14, false);
+        content.addView(title);
+        SeekBar bar = new SeekBar(this);
+        bar.setMax(max - min);
+        bar.setProgress(initial - min);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                int value = progress + min;
+                title.setText(label + ": " + value);
+                if (fromUser) {
+                    prefs.edit().putInt(key, value).apply();
+                    updateShotPreview();
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar) { }
+            @Override public void onStopTrackingTouch(SeekBar seekBar) { }
+        });
+        content.addView(bar);
+    }
+
+    private void updateShotPreview() {
+        if (shotCanvasView == null || shotResultView == null) return;
+        List<PoolShotPlanner.Pocket> pockets = new ArrayList<>();
+        pockets.add(new PoolShotPlanner.Pocket("top-left", new PoolShotPlanner.Point(0, 0), 34));
+        pockets.add(new PoolShotPlanner.Pocket("top-middle", new PoolShotPlanner.Point(500, 0), 34));
+        pockets.add(new PoolShotPlanner.Pocket("top-right", new PoolShotPlanner.Point(1000, 0), 34));
+        pockets.add(new PoolShotPlanner.Pocket("bottom-left", new PoolShotPlanner.Point(0, 500), 34));
+        pockets.add(new PoolShotPlanner.Pocket("bottom-middle", new PoolShotPlanner.Point(500, 500), 34));
+        pockets.add(new PoolShotPlanner.Pocket("bottom-right", new PoolShotPlanner.Point(1000, 500), 34));
+        PoolShotPlanner.Table table = new PoolShotPlanner.Table(1000, 500, 14, pockets);
+        PoolShotPlanner.Ball cue = new PoolShotPlanner.Ball("cue",
+                new PoolShotPlanner.Point(prefs.getInt("shot_cue_x", 180), prefs.getInt("shot_cue_y", 250)));
+        PoolShotPlanner.Ball object = new PoolShotPlanner.Ball("object",
+                new PoolShotPlanner.Point(prefs.getInt("shot_object_x", 560), prefs.getInt("shot_object_y", 250)));
+        List<PoolShotPlanner.Ball> balls = new ArrayList<>();
+        balls.add(object);
+        List<PoolShotPlanner.ShotCandidate> candidates = PoolShotPlanner.findDirectShots(table, cue, balls);
+        PoolShotPlanner.ShotCandidate best = candidates.isEmpty() ? null : candidates.get(0);
+        shotCanvasView.setShot(table, cue, balls, best);
+        if (best == null) {
+            shotResultView.setText("No unobstructed direct shot found. Move the balls or try another setup.");
+        } else {
+            shotResultView.setText("Best shot: " + best.objectBallId + " → " + best.pocketId
+                    + "\\nCue travel: " + Math.round(best.cueTravel)
+                    + "  •  Object travel: " + Math.round(best.objectTravel)
+                    + "\\nCut angle: " + Math.round(Math.toDegrees(best.cutAngleRadians)) + "°"
+                    + "\\nCandidates found: " + candidates.size());
+        }
     }
 
     private void buildAutoPlay() {
@@ -258,6 +339,9 @@ public class MainActivity extends Activity {
                 break;
             case "Lines":
                 buildAimLines();
+                break;
+            case "ShotLab":
+                buildShotLab();
                 break;
             case "AutoPlay":
                 buildAutoPlay();
