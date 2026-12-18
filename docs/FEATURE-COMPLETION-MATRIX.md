@@ -1,0 +1,41 @@
+# AimKing 3.6.8 reconstruction — feature completion matrix
+
+This file is the release checklist for the clean-room reconstruction. A screen, saved preference, or successful APK compilation is not evidence that a game feature works.
+
+## Verified locally implemented foundation
+
+| Area | Current implementation | Verification boundary |
+|---|---|---|
+| Android app | Native Android application module and launcher | Compiles with the CI workflow; no physical-device validation yet |
+| Navigation | Home, Lines, AutoPlay, AutoQueue, Account, Speed, Devices, Data, Premium | Navigable screens; not yet a pixel-identical restoration |
+| Local preferences | Switches, sliders and choice controls persist using Android SharedPreferences | Local state only |
+| Device Manager | Stable local installation UUID, device/Android details, copy ID | No remote login, registration, revocation, or device-limit enforcement |
+| Data Manager | Versioned JSON export via document picker; restore validates known keys and ranges and preserves the current installation ID | Reconstruction preferences only; not original MainData/RPData records |
+| Premium / Reseller | Recovered reference labels and explanatory UI | No checkout, payment, reseller submission, or entitlement service |
+| CI | GitHub Actions SHA-256 checkout, Android API 35 SDK setup, Gradle assembleDebug, APK artifact upload | Green build proves compilation and artifact packaging only |
+
+## Release-blocking work still missing
+
+| Feature | Missing behavior required before calling it complete |
+|---|---|
+| Original account / license flow | Login, activation, registration and heartbeat integration with an authorized, functioning service; error and account-state handling |
+| Game integration | A documented, authorized interface to the target game, with version compatibility and a safe failure mode |
+| Aim Lines | Real game-state/ball tracking, line calculation, overlay rendering and display/privacy behavior; settings alone are not enough |
+| AutoPlay | Real table/shot-state recognition, shot planning, spin/fast/break-shot logic and permitted input execution |
+| AutoQueue | Live game/table/coin state, queue limits, table selection, target-stop logic and safe queue execution |
+| Speed Mode | Authorized integration with the game engine that changes the actual speed state; a local switch is not enough |
+| Device Manager | Authenticated server-side device binding, device list, capacity checks, revoke/change-device actions |
+| Original Data Manager | Compatible and authorized MainData/RPData query, update, delete, and NoRecord workflows |
+| Premium / Reseller | Verified entitlement source, purchase/reseller workflow, application submission, and support/error handling |
+| Physical-device tests | Install and launch on the target Android phone; test lifecycle, permissions, restore/export, overlay behavior, game compatibility, and failure cases |
+| Release identity | Decide the new package identity and signing. The rebuild does not have the original publisher's private signing key, so it cannot be a signature-compatible update of the original app. |
+
+## Integration constraints
+
+The recovered original app uses protected/native game components and separate account/data services. The repository currently does not contain the original native game engine, its source, server-side implementation, or authorized administrative access to the original services. Public client configuration or a visible endpoint is not equivalent to server access or permission to control a game service.
+
+The missing game behaviors must be implemented against a documented, authorized game interface or independently supplied engine. They must not be simulated with local switches, hard-coded success responses, or a pretend demo game.
+
+## Release gate
+
+Do not label a build complete or distribute it as the finished reconstruction until each release-blocking row has a working implementation, automated checks where possible, and physical-device test evidence. A green CI compile is necessary but not sufficient.
