@@ -13,6 +13,12 @@ import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.content.SharedPreferences;
+import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.os.Build;
+import java.util.UUID;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private LinearLayout content;
@@ -131,12 +137,70 @@ public class MainActivity extends Activity {
                 toggle("queue_victory_box", "Auto Open Victory Box", false);
                 note("Queue selection and game automation are not connected to the game.");
                 break;
+            case "Speed":
+                section("Speed Mode");
+                toggle("speed_enabled", "Enable Speed Mode", false);
+                note("The original Speed Mode communicates with the protected AimLine client engine. This switch currently stores a local preference only and does not change game speed.");
+                break;
+            case "Devices":
+                section("Device Manager");
+                String deviceId = prefs.getString("installation_id", null);
+                if (deviceId == null) {
+                    deviceId = UUID.randomUUID().toString();
+                    prefs.edit().putString("installation_id", deviceId).apply();
+                }
+                note("This installation\\n" + Build.MANUFACTURER + " " + Build.MODEL + "\\nAndroid " + Build.VERSION.RELEASE + "\\nLocal installation ID: " + deviceId);
+                Button copyDevice = new Button(this);
+                copyDevice.setText("Copy Installation ID");
+                copyDevice.setOnClickListener(v -> {
+                    ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Installation ID", deviceId));
+                });
+                content.addView(copyDevice);
+                note("The original multi-device licensing service is not connected. This screen identifies this installation locally; it cannot register, revoke, or remotely manage devices.");
+                break;
+            case "Data":
+                section("Data Manager");
+                note("Local settings backup");
+                Button export = new Button(this);
+                export.setText("Share Settings Backup");
+                export.setOnClickListener(v -> {
+                    StringBuilder json = new StringBuilder("{\\n");
+                    Map<String, ?> all = prefs.getAll();
+                    int index = 0;
+                    for (Map.Entry<String, ?> entry : all.entrySet()) {
+                        if (index++ > 0) json.append(",\\n");
+                        json.append("  \\"").append(entry.getKey()).append("\\": \\"")
+                            .append(String.valueOf(entry.getValue()).replace("\\\\", "\\\\\\\\").replace("\\\"", "\\\\\\""))
+                            .append("\\"");
+                    }
+                    json.append("\\n}");
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/json");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "AimKing settings backup");
+                    send.putExtra(Intent.EXTRA_TEXT, json.toString());
+                    startActivity(Intent.createChooser(send, "Share settings backup"));
+                });
+                content.addView(export);
+                note("This exports this reconstruction's local preferences only. It does not access or edit the original AimKing MainData / RPData records.");
+                break;
+            case "Premium":
+                section("Premium / Reseller");
+                note("Recovered original pricing labels: $45 / 3 months and $120 / year. Original payment processing and reseller application service are not connected.");
+                note("No payment will be taken from this screen. Contact the original service provider for account or purchase support.");
+                break;
             case "Account":
                 section("Account & Device");
                 note("The original PAL account service and device-binding backend are not connected in this reconstruction.");
                 note("Do not enter original AimKing credentials here. No login or licensing endpoint is configured.");
                 break;
         }
+    }
+    private void menuButton(String label, String tab) {
+        Button b = new Button(this);
+        b.setText(label);
+        b.setOnClickListener(v -> show(tab));
+        content.addView(b);
     }
     private void slider(String key, String label, int min, int max, int fallback) {
         TextView title = text(label + ": " + prefs.getInt(key, fallback), 14, false);
