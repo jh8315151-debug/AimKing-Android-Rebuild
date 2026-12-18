@@ -103,6 +103,7 @@ public class MainActivity extends Activity {
     }
     private String linesSubTab = "Display";
     private String autoPlaySubTab = "General";
+    private String autoQueueSubTab = "Coin Limit";
     private String currentTab = "Home";
     private void subTabs(String page, String active, String[] labels) {
         LinearLayout row = new LinearLayout(this);
@@ -167,40 +168,78 @@ public class MainActivity extends Activity {
 
     private void buildAutoQueue() {
         section("AutoQueue");
-        toggle("autoqueue_enabled", "Enable AutoQueue", false);
-        choice("queue_game", "Game Type", new String[]{"8 Ball", "9 Ball", "Event Table"}, "8 Ball");
-        slider("queue_coin_limit", "Coin Limit", 0, 100, 100);
-        section("Table Choice / Rewards");
-        slider("queue_max_coins", "Max Coins per Match (%)", 0, 100, 100);
-        toggle("queue_stop_target", "Stop at Coin Target", false);
-        note("Finish the current match, then stop queueing.");
-        slider("queue_limit", "Queue Limit", 1, 100, 10);
-        choice("queue_table_rule", "Table Choice", new String[]{"Highest Table", "Random Tables", "Maximum Table", "No Limit"}, "Highest Table");
-        slider("queue_tables_below_highest", "Tables Below Highest", 0, 10, 0);
-        toggle("queue_new_account", "New Account", false);
-        section("Selection Rule");
-        choice("queue_selection_rule", "Selection Rule", new String[]{"Highest, then lower"}, "Highest, then lower");
-        note("Start from the highest unlocked table within your Coin Limit. Only available tables count; never goes below the lowest.");
-        section("Selected Tables");
-        Button allTables = new Button(this);
-        allTables.setText("All");
-        allTables.setOnClickListener(v -> {
-            prefs.edit().putString("queue_selected_tables", "All").apply();
-            show("AutoQueue");
+        subTabs("AutoQueue", autoQueueSubTab, new String[]{"Coin Limit", "Table Choice", "Rewards"});
+        if ("Coin Limit".equals(autoQueueSubTab)) {
+            toggle("autoqueue_enabled", "Enable AutoQueue", false);
+            choice("queue_game", "Game Type", new String[]{"8 Ball", "9 Ball", "Event Table"}, "8 Ball");
+            slider("queue_max_coins", "Max Coins per Match (%)", 0, 100, 100);
+            toggle("queue_stop_target", "Stop at Coin Target", false);
+            note("Finish the current match, then stop queueing.");
+            numberStepper("queue_limit", "Queue Limit", 1, 1000, 10);
+            choice("queue_limit_unit", "Coin Unit", new String[]{"M", "B"}, "M");
+            note("Queue target shown in the selected coin unit. It is saved locally only; no game balance is read.");
+        } else if ("Table Choice".equals(autoQueueSubTab)) {
+            choice("queue_selection_mode", "Table Selection", new String[]{"Highest Table", "Random Tables"}, "Highest Table");
+            if ("Highest Table".equals(prefs.getString("queue_selection_mode", "Highest Table"))) {
+                section("Maximum Table");
+                note("No Limit — the actual maximum depends on unlocked tables reported by the game.");
+                slider("queue_tables_below_highest", "Tables Below Highest", 0, 10, 0);
+                toggle("queue_new_account", "New Account", false);
+                section("Selection Rule");
+                choice("queue_selection_rule", "Selection Rule", new String[]{"Highest, then lower"}, "Highest, then lower");
+                note("Start from the highest unlocked table within your Coin Limit. Only available tables count; never goes below the lowest.");
+            } else {
+                section("Selected Tables");
+                LinearLayout tableActions = new LinearLayout(this);
+                Button allTables = new Button(this);
+                allTables.setText("All");
+                allTables.setOnClickListener(v -> {
+                    prefs.edit().putString("queue_selected_tables", "All").apply();
+                    show("AutoQueue");
+                });
+                Button clearTables = new Button(this);
+                clearTables.setText("Clear");
+                clearTables.setOnClickListener(v -> {
+                    prefs.edit().putString("queue_selected_tables", "Clear").apply();
+                    show("AutoQueue");
+                });
+                tableActions.addView(allTables, new LinearLayout.LayoutParams(0, 48, 1));
+                tableActions.addView(clearTables, new LinearLayout.LayoutParams(0, 48, 1));
+                content.addView(tableActions);
+                note("Selection: " + prefs.getString("queue_selected_tables", "All"));
+                note("The original table grid is populated from live game unlock data. That feed is not available yet, so individual table entries cannot be shown or selected.");
+            }
+        } else {
+            toggle("queue_victory_box", "Auto Open Victory Box", false);
+            note("Costs cash. This preference does not open boxes or spend currency until a supported game integration exists.");
+        }
+        note("AutoQueue settings are stored locally. Table discovery, coin reads, matchmaking and queue execution are not connected to the game.");
+    }
+
+    private void numberStepper(String key, String label, int min, int max, int fallback) {
+        section(label);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Button minus = new Button(this);
+        minus.setText("−");
+        TextView value = text(String.valueOf(prefs.getInt(key, fallback)), 18, true);
+        value.setGravity(Gravity.CENTER);
+        Button plus = new Button(this);
+        plus.setText("+");
+        row.addView(minus, new LinearLayout.LayoutParams(0, 48, 1));
+        row.addView(value, new LinearLayout.LayoutParams(0, 48, 2));
+        row.addView(plus, new LinearLayout.LayoutParams(0, 48, 1));
+        minus.setOnClickListener(v -> {
+            int next = Math.max(min, prefs.getInt(key, fallback) - 1);
+            prefs.edit().putInt(key, next).apply();
+            value.setText(String.valueOf(next));
         });
-        Button clearTables = new Button(this);
-        clearTables.setText("Clear");
-        clearTables.setOnClickListener(v -> {
-            prefs.edit().putString("queue_selected_tables", "Clear").apply();
-            show("AutoQueue");
+        plus.setOnClickListener(v -> {
+            int next = Math.min(max, prefs.getInt(key, fallback) + 1);
+            prefs.edit().putInt(key, next).apply();
+            value.setText(String.valueOf(next));
         });
-        LinearLayout tableActions = new LinearLayout(this);
-        tableActions.addView(allTables, new LinearLayout.LayoutParams(0, 48, 1));
-        tableActions.addView(clearTables, new LinearLayout.LayoutParams(0, 48, 1));
-        content.addView(tableActions);
-        note("Current local selection: " + prefs.getString("queue_selected_tables", "All"));
-        toggle("queue_victory_box", "Auto Open Victory Box", false);
-        note("Costs cash. Queue selection and game automation are not connected to the game.");
+        content.addView(row);
     }
 
     private void show(String tab) {
