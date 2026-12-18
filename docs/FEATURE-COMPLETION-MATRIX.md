@@ -22,7 +22,7 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 |---|---|
 | Original account / license flow | Login, activation, registration and heartbeat integration with an authorized, functioning service; error and account-state handling |
 | Game integration | A documented, authorized interface to the target game, with version compatibility and a safe failure mode |
-| Aim Lines | Android FLAG_SECURE screen-capture protection for this app window; manual offline shot drawing and draggable ball layout | Automatic game-state/ball tracking and cross-app overlay remain missing |
+| Aim Lines | Permission-gated cross-app manual guide line with two draggable handles; configurable line width/transparency; Android FLAG_SECURE protection for this app window | Automatic game-state/ball tracking and automatic path updates remain missing; Hide Stream does not hide the separate overlay window |
 | AutoPlay | Real table/shot-state recognition, shot planning, spin/fast/break-shot logic and permitted input execution |
 | AutoQueue | Live game/table/coin state, queue limits, table selection, target-stop logic and safe queue execution |
 | Speed Mode | Authorized integration with the game engine that changes the actual speed state; a local switch is not enough |
@@ -34,7 +34,7 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 
 ## Integration constraints
 
-The recovered original app uses protected/native game components and separate account/data services. The repository currently does not contain the original native game engine, its source, server-side implementation, or authorized administrative access to the original services. The new Manual Shot Lab is an independent offline calculator and does not replace those integrations. Hide Stream now applies FLAG_SECURE to this app window; it does not hide cross-app overlays. The Manual Shot Lab accepts a cue ball plus up to nine target/obstacle balls total, stores positions in the local settings backup, and checks direct paths. It is not a live game tracker. Public client configuration or a visible endpoint is not equivalent to server access or permission to control a game service.
+The recovered original app uses protected/native game components and separate account/data services. The repository currently does not contain the original native game engine, its source, server-side implementation, or authorized administrative access to the original services. The new Manual Shot Lab is an independent offline calculator and does not replace those integrations. Hide Stream applies FLAG_SECURE to the app window; it does not hide the separate cross-app guide overlay. Aim Lines now requests Android overlay permission and displays a manual adjustable guide line with two touch handles; it is not an automatic detector. The Manual Shot Lab accepts a cue ball plus up to nine target/obstacle balls total, stores positions in the local settings backup, and checks direct paths. It is not a live game tracker. Public client configuration or a visible endpoint is not equivalent to server access or permission to control a game service.
 
 The missing game behaviors must be implemented against a documented, authorized game interface or independently supplied engine. They must not be simulated with local switches, hard-coded success responses, or a pretend demo game.
 
