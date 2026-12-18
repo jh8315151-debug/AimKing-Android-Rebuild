@@ -51,8 +51,8 @@ public final class ShotCanvasView extends View {
         float scale = Math.min((getWidth() - padding * 2f) / (float) table.width,
                 (getHeight() - padding * 2f) / (float) table.height);
         if (scale <= 0) return false;
-        float left = (getWidth() - table.width * scale) / 2f;
-        float top = (getHeight() - table.height * scale) / 2f;
+        float left = (getWidth() - (float) table.width * scale) / 2f;
+        float top = (getHeight() - (float) table.height * scale) / 2f;
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
             float[] cue = map(cueBall.center, left, top, scale);
             float radius = (float) table.ballRadius * scale * 2.2f;
