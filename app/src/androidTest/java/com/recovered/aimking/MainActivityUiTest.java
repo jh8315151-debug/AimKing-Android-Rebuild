@@ -13,9 +13,12 @@ import static org.hamcrest.Matchers.not;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import android.view.WindowManager;
+import android.app.NotificationManager;
+import android.service.notification.StatusBarNotification;
 
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -120,13 +123,31 @@ public class MainActivityUiTest {
             assertTrue(android.provider.Settings.canDrawOverlays(activity));
             assertTrue(activity.getSharedPreferences("aimking_settings", android.content.Context.MODE_PRIVATE)
                     .getBoolean("aim_line_overlay_running", false));
+            NotificationManager manager = (NotificationManager)
+                    activity.getSystemService(android.content.Context.NOTIFICATION_SERVICE);
+            StatusBarNotification found = null;
+            for (StatusBarNotification notification : manager.getActiveNotifications()) {
+                if (notification.getId() == 3681) found = notification;
+            }
+            assertNotNull("Manual aim guide foreground notification should be visible", found);
+            android.app.Notification.Action[] actions = found.getNotification().actions;
+            assertNotNull("Notification should contain a Stop action", actions);
+            assertTrue("Notification should expose Stop",
+                    actions.length > 0 && "Stop".contentEquals(actions[0].title));
+            try {
+                actions[0].actionIntent.send();
+            } catch (android.app.PendingIntent.CanceledException error) {
+                throw new AssertionError("Stop action was not sendable", error);
+            }
         });
 
-        onView(withText("Enable Aim Lines")).perform(click());
-        Thread.sleep(250L);
-        activityRule.getScenario().onActivity(activity ->
-                assertFalse(activity.getSharedPreferences("aimking_settings", android.content.Context.MODE_PRIVATE)
-                        .getBoolean("aim_line_overlay_running", true)));
+        Thread.sleep(500L);
+        activityRule.getScenario().onActivity(activity -> {
+            android.content.SharedPreferences settings = activity.getSharedPreferences(
+                    "aimking_settings", android.content.Context.MODE_PRIVATE);
+            assertFalse(settings.getBoolean("aim_line_overlay_running", true));
+            assertFalse(settings.getBoolean("lines_enabled", true));
+        });
     }
 
     @Test
