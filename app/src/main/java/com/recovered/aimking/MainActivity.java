@@ -19,6 +19,7 @@ import android.content.Intent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.os.Build;
+import android.provider.Settings;
 import java.util.UUID;
 import java.util.Map;
 import java.util.Iterator;
@@ -89,6 +90,10 @@ public class MainActivity extends Activity {
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         show("Home");
+        if (prefs.getBoolean("lines_enabled", false)) {
+            if (Settings.canDrawOverlays(this)) startAimLineOverlay();
+            else prefs.edit().putBoolean("lines_enabled", false).apply();
+        }
     }
 
     private TextView text(String value, int size, boolean bold) {
@@ -122,6 +127,10 @@ public class MainActivity extends Activity {
         s.setOnCheckedChangeListener((button, checked) -> {
             prefs.edit().putBoolean(key, checked).apply();
             if ("lines_hide_stream".equals(key)) applyScreenCapturePrivacy();
+            if ("lines_enabled".equals(key)) {
+                if (checked) requestAimLineOverlay();
+                else stopAimLineOverlay();
+            }
         });
         content.addView(s);
     }
@@ -177,7 +186,8 @@ public class MainActivity extends Activity {
             note("Show the recording privacy control is saved locally; no floating recording control is connected.");
         }
         menuButton("Open Manual Shot Lab", "ShotLab");
-        note("The Manual Shot Lab calculates and draws direct shots from coordinates you enter. It is offline and does not read the live game or draw over another app.");
+        note("Enable Aim Lines requests Android display-over-other-apps permission and shows a manually adjustable line with two draggable handles. It does not detect balls or calculate a live game path.");
+        note("The Manual Shot Lab is a separate offline calculator; it does not read the live game.");
     }
 
     private void buildShotLab() {
@@ -649,11 +659,56 @@ public class MainActivity extends Activity {
                 break;
         }
     }
+    private static final int REQUEST_OVERLAY_PERMISSION = 4502;
+
+    private void requestAimLineOverlay() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
+            Intent permission = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName()));
+            try {
+                startActivityForResult(permission, REQUEST_OVERLAY_PERMISSION);
+                Toast.makeText(this, "Allow display over other apps to use the manual aim line.",
+                        Toast.LENGTH_LONG).show();
+            } catch (Exception error) {
+                prefs.edit().putBoolean("lines_enabled", false).apply();
+                Toast.makeText(this, "Overlay permission settings are unavailable.",
+                        Toast.LENGTH_LONG).show();
+                show("Lines");
+            }
+            return;
+        }
+        startAimLineOverlay();
+    }
+
+    private void startAimLineOverlay() {
+        Intent service = new Intent(this, AimLineOverlayService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(service);
+        } else {
+            startService(service);
+        }
+    }
+
+    private void stopAimLineOverlay() {
+        stopService(new Intent(this, AimLineOverlayService.class));
+    }
+
     private static final int REQUEST_EXPORT_SETTINGS = 4500;
     private static final int REQUEST_RESTORE_SETTINGS = 4501;
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_OVERLAY_PERMISSION) {
+            if (Settings.canDrawOverlays(this) && prefs.getBoolean("lines_enabled", false)) {
+                startAimLineOverlay();
+            } else if (!Settings.canDrawOverlays(this)) {
+                prefs.edit().putBoolean("lines_enabled", false).apply();
+                Toast.makeText(this, "Overlay permission was not granted; Aim Lines remains off.",
+                        Toast.LENGTH_LONG).show();
+                if ("Lines".equals(currentTab)) show("Lines");
+            }
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
@@ -740,7 +795,13 @@ public class MainActivity extends Activity {
         bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onProgressChanged(SeekBar b, int p, boolean user) {
                 int value = p + min; title.setText(label + ": " + value);
-                if (user) prefs.edit().putInt(key, value).apply();
+                if (user) {
+                    prefs.edit().putInt(key, value).apply();
+                    if (("lines_width".equals(key) || "lines_transparency".equals(key))
+                            && prefs.getBoolean("lines_enabled", false)) {
+                        startAimLineOverlay();
+                    }
+                }
             }
             public void onStartTrackingTouch(SeekBar b) {}
             public void onStopTrackingTouch(SeekBar b) {}
