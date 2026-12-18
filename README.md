@@ -77,3 +77,9 @@ Open **AutoQueue → Table Choice → Offline Table Selection Preview**. Enter t
 ## Manual Aim Lines Overlay
 
 Enable **Lines → Enable Aim Lines** and grant Android's **Display over other apps** permission. The service shows a visible line over other apps with two draggable handles. Line width and transparency use the existing settings. A persistent Android notification indicates that the overlay is active and includes a Stop action. This is a manually placed guide only: it does not recognize balls, track table state, or automatically aim. Turning the switch off or tapping Stop ends the service. With Hide Stream enabled, the app window, line and both handles use FLAG_SECURE; the underlying game window is not secured by this app.
+
+## Local license activation
+
+The Account screen includes a local replacement license manager. On first use, create a 6–12 digit owner PIN. Enter that PIN to generate random license keys; generated keys are copied to the clipboard. A key can be activated only if it was issued by the same installation. The owner PIN and issued-key hashes are stored separately from the ordinary settings backup.
+
+This is intentionally a local-only prototype: keys do not transfer to other phones, there is no remote account database, no online revocation, and clearing app data removes the local key store. It does not modify or activate the original AimKing application or its PAL service. A production multi-device license system requires a backend controlled by the app owner.
