@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -74,7 +75,10 @@ public final class QueueSelectionPlanner {
             Set<String> selected = selectedTableIds == null
                     ? Collections.<String>emptySet()
                     : new HashSet<>(selectedTableIds);
-            eligible.removeIf(option -> !selected.contains(option.id));
+            Iterator<TableOption> iterator = eligible.iterator();
+            while (iterator.hasNext()) {
+                if (!selected.contains(iterator.next().id)) iterator.remove();
+            }
             Collections.sort(eligible, byFeeThenId());
             Collections.shuffle(eligible, new Random(randomSeed));
             return Collections.unmodifiableList(eligible);
