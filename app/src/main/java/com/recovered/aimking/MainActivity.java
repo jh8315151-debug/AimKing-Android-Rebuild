@@ -231,6 +231,8 @@ public class MainActivity extends Activity {
         try (OutputStream output = getContentResolver().openOutputStream(uri)) {
             if (output == null) throw new IllegalStateException("Unable to create selected backup");
             JSONObject json = new JSONObject();
+            json.put("_app", "AimKing reconstruction");
+            json.put("_backup_version", 1);
             for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
                 json.put(entry.getKey(), entry.getValue());
             }
@@ -253,38 +255,77 @@ public class MainActivity extends Activity {
                 output.write(buffer, 0, count);
             }
             JSONObject json = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            if (!"AimKing reconstruction".equals(json.optString("_app")) ||
+                    json.optInt("_backup_version", -1) != 1) {
+                throw new IllegalArgumentException("This is not a supported AimKing settings backup");
+            }
             SharedPreferences.Editor editor = prefs.edit();
+            int restoredCount = 0;
             Iterator<String> keys = json.keys();
             while (keys.hasNext()) {
                 String key = keys.next();
-                if ("installation_id".equals(key) || !(key.startsWith("lines_") || key.startsWith("autoplay_") ||
-                        key.startsWith("break_") || key.startsWith("queue_") || key.startsWith("speed_"))) {
-                    continue;
-                }
                 Object value = json.get(key);
-                if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
-                else if (value instanceof Integer) editor.putInt(key, (Integer) value);
-                else if (value instanceof Long) editor.putLong(key, (Long) value);
-                else if (value instanceof Double) editor.putFloat(key, ((Double) value).floatValue());
-                else if (value instanceof String) editor.putString(key, (String) value);
-                else if (value instanceof JSONArray) {
-                    JSONArray array = (JSONArray) value;
-                    Set<String> values = new HashSet<>();
-                    boolean valid = true;
-                    for (int i = 0; i < array.length(); i++) {
-                        Object item = array.get(i);
-                        if (!(item instanceof String)) { valid = false; break; }
-                        values.add((String) item);
-                    }
-                    if (valid) editor.putStringSet(key, values);
-                }
+                if (applyBackupValue(editor, key, value)) restoredCount++;
             }
             editor.apply();
-            Toast.makeText(this, "Settings restored", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Restored " + restoredCount + " settings", Toast.LENGTH_LONG).show();
             show("Data");
         } catch (Exception error) {
             Toast.makeText(this, "Restore failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private boolean applyBackupValue(SharedPreferences.Editor editor, String key, Object value) {
+        switch (key) {
+            case "lines_enabled":
+            case "lines_keep":
+            case "lines_tracker":
+            case "lines_hide_stream":
+            case "lines_hide_record":
+            case "autoplay_enabled":
+            case "autoplay_pocket":
+            case "autoplay_fast":
+            case "autoplay_global":
+            case "break_enabled":
+            case "autoqueue_enabled":
+            case "queue_stop_target":
+            case "queue_victory_box":
+            case "speed_enabled":
+                if (!(value instanceof Boolean)) return false;
+                editor.putBoolean(key, (Boolean) value);
+                return true;
+            case "lines_width":
+                return putIntInRange(editor, key, value, 1, 10);
+            case "lines_transparency":
+            case "autoplay_spin":
+            case "queue_coin_limit":
+            case "queue_max_coins":
+                return putIntInRange(editor, key, value, 0, 100);
+            case "queue_limit":
+                return putIntInRange(editor, key, value, 1, 100);
+            case "queue_game":
+                if (!(value instanceof String)) return false;
+                String game = (String) value;
+                if (!("8 Ball".equals(game) || "9 Ball".equals(game) || "Event".equals(game))) return false;
+                editor.putString(key, game);
+                return true;
+            case "queue_table_rule":
+                if (!(value instanceof String)) return false;
+                String rule = (String) value;
+                if (!("Highest".equals(rule) || "Random".equals(rule) || "No Limit".equals(rule))) return false;
+                editor.putString(key, rule);
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private boolean putIntInRange(SharedPreferences.Editor editor, String key, Object value, int min, int max) {
+        if (!(value instanceof Integer)) return false;
+        int number = (Integer) value;
+        if (number < min || number > max) return false;
+        editor.putInt(key, number);
+        return true;
     }
 
     private void menuButton(String label, String tab) {
