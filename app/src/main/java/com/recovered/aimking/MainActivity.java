@@ -26,6 +26,7 @@ import android.net.Uri;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -179,21 +180,13 @@ public class MainActivity extends Activity {
                 section("Data Manager");
                 note("Local settings backup");
                 Button export = new Button(this);
-                export.setText("Share Settings Backup");
+                export.setText("Save Settings Backup");
                 export.setOnClickListener(v -> {
-                    try {
-                        JSONObject json = new JSONObject();
-                        for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
-                            json.put(entry.getKey(), entry.getValue());
-                        }
-                        Intent send = new Intent(Intent.ACTION_SEND);
-                        send.setType("application/json");
-                        send.putExtra(Intent.EXTRA_SUBJECT, "AimKing settings backup");
-                        send.putExtra(Intent.EXTRA_TEXT, json.toString(2));
-                        startActivity(Intent.createChooser(send, "Share settings backup"));
-                    } catch (JSONException error) {
-                        note("Settings backup failed: " + error.getMessage());
-                    }
+                    Intent create = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    create.addCategory(Intent.CATEGORY_OPENABLE);
+                    create.setType("application/json");
+                    create.putExtra(Intent.EXTRA_TITLE, "aimking-settings-backup.json");
+                    startActivityForResult(create, REQUEST_EXPORT_SETTINGS);
                 });
                 content.addView(export);
                 Button restore = new Button(this);
@@ -219,14 +212,34 @@ public class MainActivity extends Activity {
                 break;
         }
     }
+    private static final int REQUEST_EXPORT_SETTINGS = 4500;
     private static final int REQUEST_RESTORE_SETTINGS = 4501;
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode != REQUEST_RESTORE_SETTINGS || resultCode != RESULT_OK || data == null || data.getData() == null) {
+        if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             return;
         }
-        restoreSettings(data.getData());
+        if (requestCode == REQUEST_EXPORT_SETTINGS) {
+            exportSettings(data.getData());
+        } else if (requestCode == REQUEST_RESTORE_SETTINGS) {
+            restoreSettings(data.getData());
+        }
+    }
+
+    private void exportSettings(Uri uri) {
+        try (OutputStream output = getContentResolver().openOutputStream(uri)) {
+            if (output == null) throw new IllegalStateException("Unable to create selected backup");
+            JSONObject json = new JSONObject();
+            for (Map.Entry<String, ?> entry : prefs.getAll().entrySet()) {
+                json.put(entry.getKey(), entry.getValue());
+            }
+            output.write(json.toString(2).getBytes(StandardCharsets.UTF_8));
+            output.flush();
+            Toast.makeText(this, "Settings backup saved", Toast.LENGTH_LONG).show();
+        } catch (Exception error) {
+            Toast.makeText(this, "Backup failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void restoreSettings(Uri uri) {
