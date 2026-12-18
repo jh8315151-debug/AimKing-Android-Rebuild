@@ -213,6 +213,7 @@ public class MainActivity extends Activity {
                 menuButton("Device Manager", "Devices");
                 menuButton("Data Manager", "Data");
                 menuButton("Premium / Reseller", "Premium");
+                menuButton("FAQ / Help", "FAQ");
                 section("Recovered feature areas");
                 note("Speed Mode • Aim Lines • AutoPlay • AutoQueue • Device Manager • Data Manager • Premium / Reseller");
                 break;
@@ -246,6 +247,21 @@ public class MainActivity extends Activity {
                     clipboard.setPrimaryClip(ClipData.newPlainText("Installation ID", localDeviceId));
                 });
                 content.addView(copyDevice);
+                Button shareDevice = new Button(this);
+                shareDevice.setText("Share Device Details");
+                shareDevice.setOnClickListener(v -> {
+                    String details = "AimKing reconstruction device details\n"
+                            + "Device: " + Build.MANUFACTURER + " " + Build.MODEL + "\n"
+                            + "Android: " + Build.VERSION.RELEASE + "\n"
+                            + "Local installation ID: " + localDeviceId + "\n"
+                            + "Note: this is not an original AimKing FCode and does not activate a license.";
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(Intent.EXTRA_SUBJECT, "Device details");
+                    send.putExtra(Intent.EXTRA_TEXT, details);
+                    startActivity(Intent.createChooser(send, "Share device details"));
+                });
+                content.addView(shareDevice);
                 note("The original multi-device licensing service is not connected. This screen identifies this installation locally; it cannot register, revoke, or remotely manage devices.");
                 break;
             case "Data":
@@ -276,6 +292,21 @@ public class MainActivity extends Activity {
                 section("Premium / Reseller");
                 note("Recovered original pricing labels: $45 / 3 months and $120 / year. Original payment processing and reseller application service are not connected.");
                 note("No payment will be taken from this screen. Contact the original service provider for account or purchase support.");
+                break;
+            case "FAQ":
+                section("FAQ / Help");
+                section("Google login failed?");
+                note("Google sign-in is not implemented in this reconstruction. No Google Play account is read or authenticated.");
+                section("How do I become VIP?");
+                note("The original PAL licensing, VIP entitlement and purchase services are not connected. This app does not activate VIP or accept payments.");
+                section("How do I log in with Google Play or Facebook?");
+                note("Those original sign-in paths are unavailable here. Do not enter account passwords into an unconnected screen.");
+                section("Do Aim Lines, AutoPlay, AutoQueue or Speed Mode run?");
+                note("Not yet. Their controls save local preferences only. The game-engine integration is still missing.");
+                section("Can I restore the original Data Manager records?");
+                note("No. The current Data Manager backs up this reconstruction's preferences only; it cannot read original MainData/RPData/NoRecord data.");
+                section("Need account or purchase help?");
+                note("Use the original service provider's official support channel. This reconstruction has no authenticated connection to that service.");
                 break;
             case "Account":
                 section("Account & Device");
