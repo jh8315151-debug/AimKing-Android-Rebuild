@@ -39,6 +39,12 @@ final class SettingsBackupRules {
                 return isIntInRange(value, 1, 1000);
             case "queue_tables_below_highest":
                 return isIntInRange(value, 0, 10);
+            case "shot_cue_x":
+            case "shot_object_x":
+                return isIntInRange(value, 20, 980);
+            case "shot_cue_y":
+            case "shot_object_y":
+                return isIntInRange(value, 20, 480);
 
             case "queue_game":
                 return oneOf(value, "8 Ball", "9 Ball", "Event Table");
