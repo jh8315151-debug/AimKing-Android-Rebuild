@@ -53,6 +53,11 @@ final class SettingsBackupRules {
                 return isIntInRange(value, 1, 1000);
             case "queue_tables_below_highest":
                 return isIntInRange(value, 0, 10);
+            case "line_start_x":
+            case "line_start_y":
+            case "line_end_x":
+            case "line_end_y":
+                return isIntInRange(value, 0, 10000);
             case "shot_cue_x":
             case "shot_object_x":
                 return isIntInRange(value, 20, 980);
