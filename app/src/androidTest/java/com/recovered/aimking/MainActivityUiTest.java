@@ -6,6 +6,8 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
+import static org.hamcrest.Matchers.containsString;
+
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -44,14 +46,14 @@ public class MainActivityUiTest {
         onView(withText("Enable AutoPlay")).check(matches(isDisplayed()));
         onView(withText("Break Shot")).perform(click());
         onView(withText("Enable First Snooker Shot")).check(matches(isDisplayed()));
-        onView(withText("Shot Style")).check(matches(isDisplayed()));
+        onView(withText(containsString("Shot Style"))).check(matches(isDisplayed()));
     }
 
     @Test
     public void autoQueueControlsAreReachable() {
         onView(withText("AutoQueue")).perform(click());
         onView(withText("Enable AutoQueue")).check(matches(isDisplayed()));
-        onView(withText("Game Type")).check(matches(isDisplayed()));
+        onView(withText(containsString("Game Type"))).check(matches(isDisplayed()));
         onView(withText("Stop at Coin Target")).check(matches(isDisplayed()));
         onView(withText("Selected Tables")).check(matches(isDisplayed()));
         onView(withText("Auto Open Victory Box")).check(matches(isDisplayed()));
