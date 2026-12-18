@@ -705,12 +705,87 @@ public class MainActivity extends Activity {
                 note("Use the original service provider's official support channel. This reconstruction has no authenticated connection to that service.");
                 break;
             case "Account":
-                section("Account & Device");
-                note("The original PAL account service and device-binding backend are not connected in this reconstruction.");
-                note("Do not enter original AimKing credentials here. No login or licensing endpoint is configured.");
+                buildLocalAccount();
                 break;
         }
     }
+    private void buildLocalAccount() {
+        LocalLicenseManager licenses = new LocalLicenseManager(
+                getSharedPreferences("aimking_local_licenses", MODE_PRIVATE));
+        section("Account & License");
+        note(licenses.isActivated()
+                ? "License status: ACTIVE on this installation"
+                : "License status: NOT ACTIVATED");
+        note("This is your replacement local license manager. It is separate from the original AimKing PAL account service.");
+
+        EditText keyInput = new EditText(this);
+        keyInput.setSingleLine(true);
+        keyInput.setHint("License key (XXXXX-XXXXX-XXXXX)");
+        keyInput.setTextColor(Color.WHITE);
+        keyInput.setHintTextColor(Color.LTGRAY);
+        keyInput.setInputType(InputType.TYPE_CLASS_TEXT
+                | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        content.addView(keyInput);
+
+        Button activate = new Button(this);
+        activate.setText("ACTIVATE LICENSE");
+        activate.setOnClickListener(v -> {
+            if (licenses.activateLicense(keyInput.getText().toString())) {
+                Toast.makeText(this, "License activated on this installation.",
+                        Toast.LENGTH_LONG).show();
+                show("Account");
+            } else {
+                Toast.makeText(this, "That key was not issued by this installation.",
+                        Toast.LENGTH_LONG).show();
+            }
+        });
+        content.addView(activate);
+
+        section("Owner Key Management");
+        EditText pinInput = new EditText(this);
+        pinInput.setSingleLine(true);
+        pinInput.setHint(licenses.hasOwnerPin() ? "Owner PIN (6–12 digits)" : "Create owner PIN (6–12 digits)");
+        pinInput.setTextColor(Color.WHITE);
+        pinInput.setHintTextColor(Color.LTGRAY);
+        pinInput.setInputType(InputType.TYPE_CLASS_NUMBER
+                | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        content.addView(pinInput);
+
+        if (!licenses.hasOwnerPin()) {
+            Button setupPin = new Button(this);
+            setupPin.setText("SET OWNER PIN");
+            setupPin.setOnClickListener(v -> {
+                String pin = pinInput.getText().toString();
+                if (licenses.setOwnerPin(pin)) {
+                    Toast.makeText(this, "Owner PIN created. Keep it private.",
+                            Toast.LENGTH_LONG).show();
+                    show("Account");
+                } else {
+                    Toast.makeText(this, "Use 6–12 digits. An owner PIN is already configured.",
+                            Toast.LENGTH_LONG).show();
+                }
+            });
+            content.addView(setupPin);
+        } else {
+            Button generate = new Button(this);
+            generate.setText("GENERATE NEW LICENSE KEY");
+            generate.setOnClickListener(v -> {
+                String key = licenses.issueLicense(pinInput.getText().toString());
+                if (key == null) {
+                    Toast.makeText(this, "Incorrect owner PIN.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
+                        .setPrimaryClip(ClipData.newPlainText("New AimKing license key", key));
+                note("New key: " + key + "\\nCopied to clipboard. Store it safely; it is only redeemable on this installation.");
+                Toast.makeText(this, "New license key copied.", Toast.LENGTH_LONG).show();
+            });
+            content.addView(generate);
+        }
+        note("Issued keys on this installation: " + licenses.issuedCount());
+        note("Local-only limitation: issued keys are stored on this phone and cannot activate another phone. Clearing app data removes this local license store. This is not a secure remote licensing service and does not unlock the original AimKing app.");
+    }
+
     private static final int REQUEST_OVERLAY_PERMISSION = 4502;
 
     private void requestAimLineOverlay() {
