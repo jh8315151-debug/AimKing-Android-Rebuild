@@ -472,6 +472,25 @@ public class MainActivity extends Activity {
         tableInput.setHint("One table per line, for example:\nLondon,1000,true\nMoscow,5000,false");
         content.addView(tableInput, new LinearLayout.LayoutParams(-1, -2));
 
+        boolean randomModeForPreview = "Random Tables".equals(
+                prefs.getString("queue_selection_mode", "Highest Table"));
+        final EditText randomSelectionInput = randomModeForPreview ? new EditText(this) : null;
+        if (randomModeForPreview) {
+            section("Random Table Preview Selection");
+            note("Type table names separated by commas. Leave blank to use the All / Clear selection above.");
+            randomSelectionInput.setContentDescription("Queue preview selected table names");
+            randomSelectionInput.setSingleLine(true);
+            randomSelectionInput.setInputType(InputType.TYPE_CLASS_TEXT);
+            randomSelectionInput.setTextColor(Color.WHITE);
+            randomSelectionInput.setHintTextColor(Color.LTGRAY);
+            randomSelectionInput.setHint("Example: London,Moscow");
+            String savedSelection = prefs.getString("queue_selected_tables", "All");
+            if (!"All".equals(savedSelection) && !"Clear".equals(savedSelection)) {
+                randomSelectionInput.setText(savedSelection);
+            }
+            content.addView(randomSelectionInput);
+        }
+
         TextView previewResult = text("Enter your values and tap Preview.", 14, true);
         previewResult.setContentDescription("Queue preview result");
         content.addView(previewResult);
@@ -492,19 +511,34 @@ public class MainActivity extends Activity {
                     ids.add(table.id);
                 }
 
-                boolean randomMode = "Random Tables".equals(
-                        prefs.getString("queue_selection_mode", "Highest Table"));
+                boolean randomMode = randomModeForPreview;
                 QueueSelectionPlanner.Mode mode = randomMode
                         ? QueueSelectionPlanner.Mode.RANDOM_SELECTED
                         : QueueSelectionPlanner.Mode.HIGHEST_THEN_LOWER;
                 Set<String> selected = new HashSet<>();
                 if (randomMode) {
-                    String savedSelection = prefs.getString("queue_selected_tables", "All");
-                    if ("All".equals(savedSelection)) {
-                        selected.addAll(ids);
-                    } else if (!"Clear".equals(savedSelection)) {
-                        for (String selectedId : savedSelection.split(",")) {
-                            if (!selectedId.trim().isEmpty()) selected.add(selectedId.trim());
+                    String manualSelection = randomSelectionInput.getText().toString().trim();
+                    if (!manualSelection.isEmpty()) {
+                        for (String selectedId : manualSelection.split(",", -1)) {
+                            String id = selectedId.trim();
+                            if (id.isEmpty()) {
+                                throw new IllegalArgumentException("Remove empty names from the selected-table list.");
+                            }
+                            if (!ids.contains(id)) {
+                                throw new IllegalArgumentException("Selected table was not in the table rows: " + id);
+                            }
+                            if (!selected.add(id)) {
+                                throw new IllegalArgumentException("Duplicate selected table: " + id);
+                            }
+                        }
+                    } else {
+                        String savedSelection = prefs.getString("queue_selected_tables", "All");
+                        if ("All".equals(savedSelection)) {
+                            selected.addAll(ids);
+                        } else if (!"Clear".equals(savedSelection)) {
+                            for (String selectedId : savedSelection.split(",")) {
+                                if (!selectedId.trim().isEmpty()) selected.add(selectedId.trim());
+                            }
                         }
                     }
                 }

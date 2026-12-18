@@ -209,6 +209,26 @@ public class MainActivityUiTest {
     }
 
     @Test
+    public void offlineQueuePreviewHonorsIndividualRandomTableSelection() {
+        onView(withText("AutoQueue")).perform(click());
+        onView(withText("Table Choice")).perform(click());
+        onView(withText("Random Tables")).perform(scrollTo(), click());
+        onView(withContentDescription("Queue preview balance"))
+                .perform(scrollTo(), replaceText("1000"), closeSoftKeyboard());
+        onView(withContentDescription("Queue preview table data"))
+                .perform(scrollTo(), replaceText("London,800,true\\nMoscow,700,true\\nTokyo,500,false"), closeSoftKeyboard());
+        onView(withContentDescription("Queue preview selected table names"))
+                .perform(scrollTo(), replaceText("Moscow"), closeSoftKeyboard());
+        onView(withText("Preview Table Selection")).perform(scrollTo(), click());
+        onView(withContentDescription("Queue preview result"))
+                .perform(scrollTo()).check(matches(withText(containsString("Moscow"))));
+        onView(withContentDescription("Queue preview result"))
+                .check(matches(withText(not(containsString("London")))));
+        onView(withContentDescription("Queue preview result"))
+                .check(matches(withText(not(containsString("Tokyo")))));
+    }
+
+    @Test
     public void speedModeIsClearlyMarkedAsNotGameConnected() {
         onView(withText("Speed Mode")).perform(click());
         onView(withText("Enable Speed Mode")).check(matches(isDisplayed()));

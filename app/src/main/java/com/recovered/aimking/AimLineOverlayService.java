@@ -169,9 +169,12 @@ public final class AimLineOverlayService extends Service {
         viewsAdded = true;
     }
 
+    static int secureOverlayFlags(boolean hideStreamEnabled) {
+        return hideStreamEnabled ? WindowManager.LayoutParams.FLAG_SECURE : 0;
+    }
+
     private int secureOverlayFlag() {
-        return prefs.getBoolean("lines_hide_stream", false)
-                ? WindowManager.LayoutParams.FLAG_SECURE : 0;
+        return secureOverlayFlags(prefs.getBoolean("lines_hide_stream", false));
     }
 
     private WindowManager.LayoutParams handleParams(int centerX, int centerY) {
