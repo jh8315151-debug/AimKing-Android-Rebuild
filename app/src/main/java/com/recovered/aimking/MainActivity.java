@@ -98,6 +98,14 @@ public class MainActivity extends Activity {
 
     @Override protected void onResume() {
         super.onResume();
+        if (prefs != null && prefs.getBoolean("lines_enabled", false)
+                && !Settings.canDrawOverlays(this)) {
+            prefs.edit().putBoolean("lines_enabled", false)
+                    .putBoolean("aim_line_overlay_running", false).apply();
+            stopAimLineOverlay();
+            Toast.makeText(this, "Overlay permission was removed; Aim Lines has been turned off.",
+                    Toast.LENGTH_LONG).show();
+        }
         if (prefs != null && "Lines".equals(currentTab)) {
             show("Lines");
         }
@@ -133,7 +141,10 @@ public class MainActivity extends Activity {
         s.setChecked(prefs.getBoolean(key, defaultValue));
         s.setOnCheckedChangeListener((button, checked) -> {
             prefs.edit().putBoolean(key, checked).apply();
-            if ("lines_hide_stream".equals(key)) applyScreenCapturePrivacy();
+            if ("lines_hide_stream".equals(key)) {
+                applyScreenCapturePrivacy();
+                if (prefs.getBoolean("lines_enabled", false)) refreshAimLineOverlay();
+            }
             if ("lines_enabled".equals(key)) {
                 if (checked) requestAimLineOverlay();
                 else stopAimLineOverlay();
@@ -700,6 +711,17 @@ public class MainActivity extends Activity {
         stopService(new Intent(this, AimLineOverlayService.class));
     }
 
+    private void refreshAimLineOverlay() {
+        if (!Settings.canDrawOverlays(this)) return;
+        Intent service = new Intent(this, AimLineOverlayService.class);
+        service.setAction("com.recovered.aimking.REFRESH_MANUAL_AIM_LINE");
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(service);
+        } else {
+            startService(service);
+        }
+    }
+
     private static final int REQUEST_EXPORT_SETTINGS = 4500;
     private static final int REQUEST_RESTORE_SETTINGS = 4501;
 
@@ -806,7 +828,7 @@ public class MainActivity extends Activity {
                     prefs.edit().putInt(key, value).apply();
                     if (("lines_width".equals(key) || "lines_transparency".equals(key))
                             && prefs.getBoolean("lines_enabled", false)) {
-                        startAimLineOverlay();
+                        refreshAimLineOverlay();
                     }
                 }
             }
