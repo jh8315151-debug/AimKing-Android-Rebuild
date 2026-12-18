@@ -43,3 +43,10 @@ The original app's protected implementation and its server-side services are not
 ## Repository policy
 
 Do not commit signing keys, passwords, API secrets, session tokens, or private user data. Store deployment secrets in GitHub Actions secrets.
+
+
+## Android foundation added
+
+The initial native Android module now includes a launcher activity, persistent local settings for the reconstructed Lines / AutoPlay / AutoQueue controls, a Speed Mode reference screen, local installation identification, local settings export, and Premium / Reseller reference information. These local controls are not connected to the original protected game engine or original PAL/Firebase services and must not be represented as working in-game automation.
+
+The Android build is being verified through GitHub Actions. A successful debug build verifies compilation only; it does not establish game integration or release completeness.
