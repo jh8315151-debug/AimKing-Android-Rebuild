@@ -118,8 +118,8 @@ public final class AimLineOverlayService extends Service {
                         | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
                 PixelFormat.TRANSLUCENT);
         lineParams.gravity = Gravity.TOP | Gravity.LEFT;
-        // Keep this non-touchable guide below Android's combined obscuring-opacity threshold.
-        lineParams.alpha = 0.65f;
+        // Keep combined overlay opacity below Android 12's default 0.8 touch pass-through limit.
+        lineParams.alpha = 0.40f;
         windowManager.addView(lineView, lineParams);
 
         int startX = prefs.getInt("line_start_x", screenWidth / 4);
@@ -148,7 +148,7 @@ public final class AimLineOverlayService extends Service {
         params.gravity = Gravity.TOP | Gravity.LEFT;
         params.x = clamp(centerX - handleSize / 2, 0, Math.max(0, screenWidth - handleSize));
         params.y = clamp(centerY - handleSize / 2, 0, Math.max(0, screenHeight - handleSize));
-        params.alpha = 0.85f;
+        params.alpha = 0.60f;
         return params;
     }
 
