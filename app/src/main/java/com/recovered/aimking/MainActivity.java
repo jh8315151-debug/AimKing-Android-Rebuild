@@ -149,12 +149,13 @@ public class MainActivity extends Activity {
                     deviceId = UUID.randomUUID().toString();
                     prefs.edit().putString("installation_id", deviceId).apply();
                 }
-                note("This installation\\n" + Build.MANUFACTURER + " " + Build.MODEL + "\\nAndroid " + Build.VERSION.RELEASE + "\\nLocal installation ID: " + deviceId);
+                final String localDeviceId = deviceId;
+                note("This installation\\n" + Build.MANUFACTURER + " " + Build.MODEL + "\\nAndroid " + Build.VERSION.RELEASE + "\\nLocal installation ID: " + localDeviceId);
                 Button copyDevice = new Button(this);
                 copyDevice.setText("Copy Installation ID");
                 copyDevice.setOnClickListener(v -> {
                     ClipboardManager clipboard = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Installation ID", deviceId));
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Installation ID", localDeviceId));
                 });
                 content.addView(copyDevice);
                 note("The original multi-device licensing service is not connected. This screen identifies this installation locally; it cannot register, revoke, or remotely manage devices.");
