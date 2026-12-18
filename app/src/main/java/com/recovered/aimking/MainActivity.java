@@ -60,6 +60,26 @@ public class MainActivity extends Activity {
             tabs.addView(b, new LinearLayout.LayoutParams(0, 48, 1));
         }
         root.addView(tabs);
+
+        // Keep every recovered section directly reachable without routing
+        // through Home; horizontal scrolling preserves usable button widths.
+        ScrollView moreTabsScroll = new ScrollView(this);
+        moreTabsScroll.setFillViewport(false);
+        moreTabsScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout moreTabs = new LinearLayout(this);
+        moreTabs.setOrientation(LinearLayout.HORIZONTAL);
+        for (String tab : new String[]{"Speed", "Devices", "Data", "Premium", "FAQ"}) {
+            Button b = new Button(this);
+            b.setText(tab);
+            b.setAllCaps(false);
+            b.setTextSize(11);
+            b.setOnClickListener(v -> show(tab));
+            moreTabs.addView(b, new LinearLayout.LayoutParams(
+                    (int) (104 * getResources().getDisplayMetrics().density), 44));
+        }
+        moreTabsScroll.addView(moreTabs);
+        root.addView(moreTabsScroll);
+
         ScrollView scroll = new ScrollView(this);
         content = new LinearLayout(this);
         content.setOrientation(LinearLayout.VERTICAL);
