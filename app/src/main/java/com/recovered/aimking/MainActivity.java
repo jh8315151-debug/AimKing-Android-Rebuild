@@ -40,6 +40,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         prefs = getSharedPreferences("aimking_settings", MODE_PRIVATE);
+        applyScreenCapturePrivacy();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(bg);
@@ -97,6 +98,14 @@ public class MainActivity extends Activity {
         t.setPadding(4, 12, 4, 8);
         return t;
     }
+    private void applyScreenCapturePrivacy() {
+        if (prefs != null && prefs.getBoolean("lines_hide_stream", false)) {
+            getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        } else {
+            getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
+    }
+
     private void section(String title) {
         TextView t = text(title, 17, true);
         t.setTextColor(accent); content.addView(t);
@@ -110,7 +119,10 @@ public class MainActivity extends Activity {
         Switch s = new Switch(this); s.setText(label); s.setTextColor(Color.WHITE);
         s.setPadding(12, 12, 12, 12);
         s.setChecked(prefs.getBoolean(key, defaultValue));
-        s.setOnCheckedChangeListener((button, checked) -> prefs.edit().putBoolean(key, checked).apply());
+        s.setOnCheckedChangeListener((button, checked) -> {
+            prefs.edit().putBoolean(key, checked).apply();
+            if ("lines_hide_stream".equals(key)) applyScreenCapturePrivacy();
+        });
         content.addView(s);
     }
     private void choice(String key, String label, String[] values, String fallback) {
@@ -158,7 +170,7 @@ public class MainActivity extends Activity {
             slider("lines_transparency", "Line Transparency (%)", 0, 100, 0);
         } else {
             toggle("lines_hide_stream", "Hide Stream", false);
-            note("Hide overlays from screen capture is a saved preference; Android screen-capture exclusion is not active in this build.");
+            note("Hide Stream is active for this app window: Android blocks screenshots and screen recordings of this app while enabled. It does not hide a future overlay drawn over another app.");
             toggle("lines_hide_record", "Show HideRecord", false);
             note("Show the recording privacy control is saved locally; no floating recording control is connected.");
         }
