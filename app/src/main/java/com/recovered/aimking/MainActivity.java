@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
 
     private void buildShotLab() {
         section("Manual Shot Lab");
-        note("Offline billiards calculator. Adjust the ball centres on the 1000 × 500 table, then review the best collision-free direct shot.");
+        note("Offline billiards calculator. Drag the white cue ball or yellow object ball on the table, or use the coordinate sliders. The best unobstructed direct shot is recalculated as you move a ball.");
         coordinateSlider("shot_cue_x", "Cue Ball X", 20, 980, 180);
         coordinateSlider("shot_cue_y", "Cue Ball Y", 20, 480, 250);
         coordinateSlider("shot_object_x", "Object Ball X", 20, 980, 560);
@@ -193,6 +193,14 @@ public class MainActivity extends Activity {
         content.addView(calculate);
 
         shotCanvasView = new ShotCanvasView(this);
+        shotCanvasView.setOnBallMovedListener((ballId, x, y) -> {
+            if ("cue".equals(ballId)) {
+                prefs.edit().putInt("shot_cue_x", x).putInt("shot_cue_y", y).apply();
+            } else if ("object".equals(ballId)) {
+                prefs.edit().putInt("shot_object_x", x).putInt("shot_object_y", y).apply();
+            }
+            updateShotPreview();
+        });
         LinearLayout.LayoutParams canvasParams = new LinearLayout.LayoutParams(-1, 250);
         canvasParams.topMargin = 12;
         canvasParams.bottomMargin = 12;
