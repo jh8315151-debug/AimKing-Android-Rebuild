@@ -19,6 +19,7 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import java.util.UUID;
 import java.util.Map;
+import java.util.Iterator;
 import org.json.JSONObject;
 import android.net.Uri;
 import android.widget.Toast;
