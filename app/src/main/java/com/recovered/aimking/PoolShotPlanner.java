@@ -2,7 +2,6 @@ package com.recovered.aimking;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -51,7 +50,7 @@ public final class PoolShotPlanner {
         public Pocket(String id, Point center, double captureRadius) {
             if (id == null || id.trim().isEmpty()) throw new IllegalArgumentException("Pocket id is required");
             if (center == null) throw new IllegalArgumentException("Pocket center is required");
-            if (!Double.isFinite(captureRadius) || captureRadius <= 0) {
+            if ((Double.isNaN(captureRadius) || Double.isInfinite(captureRadius)) || captureRadius <= 0) {
                 throw new IllegalArgumentException("Pocket capture radius must be positive");
             }
             this.id = id;
@@ -67,8 +66,8 @@ public final class PoolShotPlanner {
         public final List<Pocket> pockets;
 
         public Table(double width, double height, double ballRadius, List<Pocket> pockets) {
-            if (!Double.isFinite(width) || !Double.isFinite(height) ||
-                    !Double.isFinite(ballRadius) || width <= 0 || height <= 0 || ballRadius <= 0) {
+            if (Double.isNaN(width) || Double.isInfinite(width) || Double.isNaN(height) || Double.isInfinite(height) ||
+                    Double.isNaN(ballRadius) || Double.isInfinite(ballRadius) || width <= 0 || height <= 0 || ballRadius <= 0) {
                 throw new IllegalArgumentException("Table dimensions and ball radius must be positive");
             }
             if (pockets == null || pockets.isEmpty()) {
@@ -167,7 +166,11 @@ public final class PoolShotPlanner {
             }
         }
 
-        candidates.sort(Comparator.comparingDouble(candidate -> candidate.score));
+        Collections.sort(candidates, new java.util.Comparator<ShotCandidate>() {
+            @Override public int compare(ShotCandidate first, ShotCandidate second) {
+                return Double.compare(first.score, second.score);
+            }
+        });
         return Collections.unmodifiableList(candidates);
     }
 
