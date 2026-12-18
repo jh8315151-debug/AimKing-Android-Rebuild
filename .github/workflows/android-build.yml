@@ -28,6 +28,8 @@ jobs:
           curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Run unit tests
+        run: gradle --no-daemon test
       - name: Assemble debug APK
         run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
