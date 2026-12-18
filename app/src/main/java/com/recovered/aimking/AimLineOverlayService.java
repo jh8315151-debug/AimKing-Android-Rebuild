@@ -3,6 +3,7 @@ package com.recovered.aimking;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
@@ -26,6 +27,7 @@ import android.view.WindowManager;
  */
 public final class AimLineOverlayService extends Service {
     private static final String CHANNEL_ID = "aimking_manual_aim_guide";
+    private static final String ACTION_STOP = "com.recovered.aimking.STOP_MANUAL_AIM_LINE";
     private static final int NOTIFICATION_ID = 3681;
     private static final int PREFS_MODE = Context.MODE_PRIVATE;
 
@@ -53,6 +55,13 @@ public final class AimLineOverlayService extends Service {
     }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            prefs.edit().putBoolean("lines_enabled", false)
+                    .putBoolean("aim_line_overlay_running", false).apply();
+            stopForeground(true);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         if (!Settings.canDrawOverlays(this)) {
             prefs.edit().putBoolean("lines_enabled", false)
                     .putBoolean("aim_line_overlay_running", false).apply();
@@ -85,19 +94,33 @@ public final class AimLineOverlayService extends Service {
                     CHANNEL_ID, "Manual Aim Guide", NotificationManager.IMPORTANCE_LOW);
             channel.setDescription("Shown while the manually positioned aim line is active.");
             manager.createNotificationChannel(channel);
-            return new Notification.Builder(this, CHANNEL_ID)
+            Notification.Builder builder = new Notification.Builder(this, CHANNEL_ID)
                     .setSmallIcon(android.R.drawable.ic_menu_view)
                     .setContentTitle("AimKing manual aim guide")
                     .setContentText("Drag the two handles to position the guide line.")
-                    .setOngoing(true)
-                    .build();
+                    .setOngoing(true);
+            addStopAction(builder);
+            return builder.build();
         }
-        return new Notification.Builder(this)
+        Notification.Builder builder = new Notification.Builder(this)
                 .setSmallIcon(android.R.drawable.ic_menu_view)
                 .setContentTitle("AimKing manual aim guide")
                 .setContentText("Drag the two handles to position the guide line.")
-                .setOngoing(true)
-                .build();
+                .setOngoing(true);
+        addStopAction(builder);
+        return builder.build();
+    }
+
+    private void addStopAction(Notification.Builder builder) {
+        Intent stop = new Intent(this, AimLineOverlayService.class);
+        stop.setAction(ACTION_STOP);
+        int pendingFlags = PendingIntent.FLAG_UPDATE_CURRENT;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            pendingFlags |= PendingIntent.FLAG_IMMUTABLE;
+        }
+        PendingIntent pendingIntent = PendingIntent.getService(
+                this, NOTIFICATION_ID + 1, stop, pendingFlags);
+        builder.addAction(android.R.drawable.ic_media_pause, "Stop", pendingIntent);
     }
 
     private int overlayWindowType() {
