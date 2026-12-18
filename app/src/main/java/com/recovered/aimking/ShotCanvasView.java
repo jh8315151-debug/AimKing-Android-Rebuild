@@ -55,7 +55,8 @@ public final class ShotCanvasView extends View {
         float top = (getHeight() - (float) table.height * scale) / 2f;
         if (event.getAction() == MotionEvent.ACTION_DOWN) {
             float[] cue = map(cueBall.center, left, top, scale);
-            float radius = (float) table.ballRadius * scale * 2.2f;
+            float radius = Math.max((float) table.ballRadius * scale * 2.2f,
+                    24f * getResources().getDisplayMetrics().density);
             if (distance(event.getX(), event.getY(), cue[0], cue[1]) <= radius) {
                 movingBallId = cueBall.id;
                 return true;
