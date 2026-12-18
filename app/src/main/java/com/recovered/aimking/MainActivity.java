@@ -138,7 +138,7 @@ public class MainActivity extends Activity {
             toggle("lines_hide_record", "Show HideRecord", false);
             note("Show the recording privacy control.");
         }
-        note("These are saved local preferences only. No game-state tracking or aim-line overlay is connected.");
+        note("Direct-shot geometry is implemented and unit-tested for supplied ball coordinates. No live game-state feed or aim-line overlay is connected.");
     }
 
     private void buildAutoPlay() {
@@ -207,7 +207,7 @@ public class MainActivity extends Activity {
                 tableActions.addView(clearTables, new LinearLayout.LayoutParams(0, 48, 1));
                 content.addView(tableActions);
                 note("Selection: " + prefs.getString("queue_selected_tables", "All"));
-                note("The original table grid is populated from live game unlock data. That feed is not available yet, so individual table entries cannot be shown or selected.");
+                note("The independent AutoQueue selection policy is implemented and unit-tested for supplied table/balance data. The live game unlock and coin feed is not available yet, so individual table entries cannot be shown or selected.");
             }
         } else {
             toggle("queue_victory_box", "Auto Open Victory Box", false);
