@@ -50,13 +50,24 @@ public class MainActivityUiTest {
     }
 
     @Test
-    public void autoQueueControlsAreReachable() {
+    public void autoQueueCoinLimitTableChoiceAndRewardsTabsOpen() {
         onView(withText("AutoQueue")).perform(click());
         onView(withText("Enable AutoQueue")).check(matches(isDisplayed()));
         onView(withText(containsString("Game Type"))).check(matches(isDisplayed()));
         onView(withText("Stop at Coin Target")).check(matches(isDisplayed()));
+        onView(withText("Queue Limit")).check(matches(isDisplayed()));
+        onView(withText("Coin Unit")).check(matches(isDisplayed()));
+
+        onView(withText("Table Choice")).perform(click());
+        onView(withText("Random Tables")).perform(click());
         onView(withText("Selected Tables")).check(matches(isDisplayed()));
+        onView(withText("All")).check(matches(isDisplayed()));
+        onView(withText("Clear")).check(matches(isDisplayed()));
+
+        onView(withText("Rewards")).perform(click());
         onView(withText("Auto Open Victory Box")).check(matches(isDisplayed()));
+        onView(withText("Costs cash. This preference does not open boxes or spend currency until a supported game integration exists."))
+                .check(matches(isDisplayed()));
     }
 
     @Test
