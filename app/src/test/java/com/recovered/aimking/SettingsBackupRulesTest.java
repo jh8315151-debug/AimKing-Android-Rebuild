@@ -17,6 +17,10 @@ public class SettingsBackupRulesTest {
         assertTrue(SettingsBackupRules.accepts("queue_limit", 1000));
         assertTrue(SettingsBackupRules.accepts("queue_limit_unit", "B"));
         assertTrue(SettingsBackupRules.accepts("queue_selection_mode", "Random Tables"));
+        assertTrue(SettingsBackupRules.accepts("shot_cue_x", 20));
+        assertTrue(SettingsBackupRules.accepts("shot_object_x", 980));
+        assertTrue(SettingsBackupRules.accepts("shot_cue_y", 250));
+        assertTrue(SettingsBackupRules.accepts("shot_object_y", 480));
         assertFalse(SettingsBackupRules.accepts("lines_width", 0));
         assertFalse(SettingsBackupRules.accepts("lines_width", 11));
         assertFalse(SettingsBackupRules.accepts("break_games", 6));
@@ -25,6 +29,9 @@ public class SettingsBackupRulesTest {
         assertFalse(SettingsBackupRules.accepts("queue_limit", 1001));
         assertFalse(SettingsBackupRules.accepts("queue_limit_unit", "T"));
         assertFalse(SettingsBackupRules.accepts("queue_selection_mode", "Lowest Table"));
+        assertFalse(SettingsBackupRules.accepts("shot_cue_x", 19));
+        assertFalse(SettingsBackupRules.accepts("shot_object_x", 981));
+        assertFalse(SettingsBackupRules.accepts("shot_cue_y", 481));
     }
 
     @Test public void acceptsOnlyRecoveredChoiceValues() {
