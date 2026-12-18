@@ -215,10 +215,10 @@ public class MainActivity extends Activity {
             shotResultView.setText("No unobstructed direct shot found. Move the balls or try another setup.");
         } else {
             shotResultView.setText("Best shot: " + best.objectBallId + " → " + best.pocketId
-                    + "\\nCue travel: " + Math.round(best.cueTravel)
+                    + "\nCue travel: " + Math.round(best.cueTravel)
                     + "  •  Object travel: " + Math.round(best.objectTravel)
-                    + "\\nCut angle: " + Math.round(Math.toDegrees(best.cutAngleRadians)) + "°"
-                    + "\\nCandidates found: " + candidates.size());
+                    + "\nCut angle: " + Math.round(Math.toDegrees(best.cutAngleRadians)) + "°"
+                    + "\nCandidates found: " + candidates.size());
         }
     }
 
