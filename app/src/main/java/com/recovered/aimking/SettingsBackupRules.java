@@ -36,7 +36,7 @@ final class SettingsBackupRules {
             case "break_games":
                 return isIntInRange(value, 1, 5);
             case "queue_limit":
-                return isIntInRange(value, 1, 100);
+                return isIntInRange(value, 1, 1000);
             case "queue_tables_below_highest":
                 return isIntInRange(value, 0, 10);
 
@@ -44,6 +44,10 @@ final class SettingsBackupRules {
                 return oneOf(value, "8 Ball", "9 Ball", "Event Table");
             case "queue_table_rule":
                 return oneOf(value, "Highest Table", "Random Tables", "Maximum Table", "No Limit");
+            case "queue_limit_unit":
+                return oneOf(value, "M", "B");
+            case "queue_selection_mode":
+                return oneOf(value, "Highest Table", "Random Tables");
             case "break_how_often":
                 return oneOf(value, "By Game Count", "Chance (%)");
             case "break_shot_style":
