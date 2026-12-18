@@ -21,6 +21,15 @@ import java.util.UUID;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
+import org.json.JSONArray;
+import android.net.Uri;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
 
 public class MainActivity extends Activity {
     private LinearLayout content;
@@ -187,6 +196,15 @@ public class MainActivity extends Activity {
                     }
                 });
                 content.addView(export);
+                Button restore = new Button(this);
+                restore.setText("Restore Settings Backup");
+                restore.setOnClickListener(v -> {
+                    Intent open = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    open.addCategory(Intent.CATEGORY_OPENABLE);
+                    open.setType("application/json");
+                    startActivityForResult(open, REQUEST_RESTORE_SETTINGS);
+                });
+                content.addView(restore);
                 note("This exports this reconstruction's local preferences only. It does not access or edit the original AimKing MainData / RPData records.");
                 break;
             case "Premium":
@@ -201,6 +219,61 @@ public class MainActivity extends Activity {
                 break;
         }
     }
+    private static final int REQUEST_RESTORE_SETTINGS = 4501;
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_RESTORE_SETTINGS || resultCode != RESULT_OK || data == null || data.getData() == null) {
+            return;
+        }
+        restoreSettings(data.getData());
+    }
+
+    private void restoreSettings(Uri uri) {
+        try (InputStream input = getContentResolver().openInputStream(uri);
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            if (input == null) throw new IllegalStateException("Unable to open selected backup");
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = input.read(buffer)) != -1) {
+                if (output.size() + count > 512 * 1024) throw new IllegalArgumentException("Backup file is too large");
+                output.write(buffer, 0, count);
+            }
+            JSONObject json = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+            SharedPreferences.Editor editor = prefs.edit();
+            Iterator<String> keys = json.keys();
+            while (keys.hasNext()) {
+                String key = keys.next();
+                if ("installation_id".equals(key) || !(key.startsWith("lines_") || key.startsWith("autoplay_") ||
+                        key.startsWith("break_") || key.startsWith("queue_") || key.startsWith("speed_"))) {
+                    continue;
+                }
+                Object value = json.get(key);
+                if (value instanceof Boolean) editor.putBoolean(key, (Boolean) value);
+                else if (value instanceof Integer) editor.putInt(key, (Integer) value);
+                else if (value instanceof Long) editor.putLong(key, (Long) value);
+                else if (value instanceof Double) editor.putFloat(key, ((Double) value).floatValue());
+                else if (value instanceof String) editor.putString(key, (String) value);
+                else if (value instanceof JSONArray) {
+                    JSONArray array = (JSONArray) value;
+                    Set<String> values = new HashSet<>();
+                    boolean valid = true;
+                    for (int i = 0; i < array.length(); i++) {
+                        Object item = array.get(i);
+                        if (!(item instanceof String)) { valid = false; break; }
+                        values.add((String) item);
+                    }
+                    if (valid) editor.putStringSet(key, values);
+                }
+            }
+            editor.apply();
+            Toast.makeText(this, "Settings restored", Toast.LENGTH_LONG).show();
+            show("Data");
+        } catch (Exception error) {
+            Toast.makeText(this, "Restore failed: " + error.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
     private void menuButton(String label, String tab) {
         Button b = new Button(this);
         b.setText(label);
