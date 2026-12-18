@@ -456,39 +456,12 @@ public class MainActivity extends Activity {
                 long balance = Long.parseLong(balanceText);
                 if (balance < 0) throw new IllegalArgumentException("Coin balance cannot be negative.");
 
-                List<QueueSelectionPlanner.TableOption> available = new ArrayList<>();
+                List<QueueSelectionPlanner.TableOption> available =
+                        QueueTableInputParser.parse(tableInput.getText().toString());
                 Set<String> ids = new HashSet<>();
-                String[] rows = tableInput.getText().toString().split("\\r?\\n");
-                for (String row : rows) {
-                    String line = row.trim();
-                    if (line.isEmpty()) continue;
-                    String[] fields = line.split(",", -1);
-                    if (fields.length != 3) {
-                        throw new IllegalArgumentException("Each row must be name,entry coins,unlocked.");
-                    }
-                    String id = fields[0].trim();
-                    if (id.isEmpty() || id.length() > 40) {
-                        throw new IllegalArgumentException("Table names must contain 1–40 characters.");
-                    }
-                    if (!ids.add(id)) throw new IllegalArgumentException("Duplicate table name: " + id);
-                    long entryCoins;
-                    try {
-                        entryCoins = Long.parseLong(fields[1].trim());
-                    } catch (NumberFormatException invalidCoins) {
-                        throw new IllegalArgumentException("Invalid entry coin amount for " + id + ".");
-                    }
-                    String unlockedText = fields[2].trim();
-                    if (!"true".equalsIgnoreCase(unlockedText)
-                            && !"false".equalsIgnoreCase(unlockedText)) {
-                        throw new IllegalArgumentException("Unlocked must be true or false for " + id + ".");
-                    }
-                    if (available.size() >= 30) {
-                        throw new IllegalArgumentException("Enter no more than 30 tables at a time.");
-                    }
-                    available.add(new QueueSelectionPlanner.TableOption(
-                            id, entryCoins, Boolean.parseBoolean(unlockedText)));
+                for (QueueSelectionPlanner.TableOption table : available) {
+                    ids.add(table.id);
                 }
-                if (available.isEmpty()) throw new IllegalArgumentException("Enter at least one table row.");
 
                 boolean randomMode = "Random Tables".equals(
                         prefs.getString("queue_selection_mode", "Highest Table"));
