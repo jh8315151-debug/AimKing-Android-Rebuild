@@ -135,6 +135,17 @@ public class MainActivityUiTest {
     }
 
     @Test
+    public void manualShotLabCanAddAndRemoveObjectBalls() {
+        onView(withText("Lines")).perform(click());
+        onView(withText("Open Manual Shot Lab")).perform(click());
+        onView(withText("Additional Object Balls  •  0 / 8")).check(matches(isDisplayed()));
+        onView(withText("Add Ball")).perform(scrollTo(), click());
+        onView(withText("Additional Object Balls  •  1 / 8")).check(matches(isDisplayed()));
+        onView(withText("Remove Last")).perform(scrollTo(), click());
+        onView(withText("Additional Object Balls  •  0 / 8")).check(matches(isDisplayed()));
+    }
+
+    @Test
     public void speedModeIsClearlyMarkedAsNotGameConnected() {
         onView(withText("Speed Mode")).perform(click());
         onView(withText("Enable Speed Mode")).check(matches(isDisplayed()));
