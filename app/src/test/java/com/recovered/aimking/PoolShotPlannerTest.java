@@ -66,6 +66,25 @@ public class PoolShotPlannerTest {
     }
 
     @Test
+    public void evaluatesMultipleObjectBallsAndRanksAllTargets() {
+        PoolShotPlanner.Table table = straightTable();
+        PoolShotPlanner.Ball cue = new PoolShotPlanner.Ball("cue",
+                new PoolShotPlanner.Point(40, 25));
+        PoolShotPlanner.Ball first = new PoolShotPlanner.Ball("eight",
+                new PoolShotPlanner.Point(60, 25));
+        PoolShotPlanner.Ball second = new PoolShotPlanner.Ball("nine",
+                new PoolShotPlanner.Point(60, 12));
+
+        List<PoolShotPlanner.ShotCandidate> shots =
+                PoolShotPlanner.findDirectShots(table, cue, Arrays.asList(first, second));
+
+        assertEquals(2, shots.size());
+        assertEquals("eight", shots.get(0).objectBallId);
+        assertEquals("nine", shots.get(1).objectBallId);
+        assertTrue(shots.get(0).score <= shots.get(1).score);
+    }
+
+    @Test
     public void validatesTableAndPocketInputs() {
         try {
             new PoolShotPlanner.Table(0, 50, 2,
