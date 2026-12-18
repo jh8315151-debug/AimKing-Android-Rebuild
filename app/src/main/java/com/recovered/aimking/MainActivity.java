@@ -445,6 +445,7 @@ public class MainActivity extends Activity {
         content.addView(tableInput, new LinearLayout.LayoutParams(-1, -2));
 
         TextView previewResult = text("Enter your values and tap Preview.", 14, true);
+        previewResult.setContentDescription("Queue preview result");
         content.addView(previewResult);
         Button preview = new Button(this);
         preview.setText("Preview Table Selection");
