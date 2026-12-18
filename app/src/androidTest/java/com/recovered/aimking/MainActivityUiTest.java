@@ -112,6 +112,24 @@ public class MainActivityUiTest {
     }
 
     @Test
+    public void manualAimLineOverlayStartsAndStopsWithTheSwitch() throws InterruptedException {
+        onView(withText("Lines")).perform(click());
+        onView(withText("Enable Aim Lines")).perform(click());
+        Thread.sleep(500L);
+        activityRule.getScenario().onActivity(activity -> {
+            assertTrue(android.provider.Settings.canDrawOverlays(activity));
+            assertTrue(activity.getSharedPreferences("aimking_settings", android.content.Context.MODE_PRIVATE)
+                    .getBoolean("aim_line_overlay_running", false));
+        });
+
+        onView(withText("Enable Aim Lines")).perform(click());
+        Thread.sleep(250L);
+        activityRule.getScenario().onActivity(activity ->
+                assertFalse(activity.getSharedPreferences("aimking_settings", android.content.Context.MODE_PRIVATE)
+                        .getBoolean("aim_line_overlay_running", true)));
+    }
+
+    @Test
     public void hideStreamBlocksCaptureOfThisAppsWindow() {
         onView(withText("Lines")).perform(click());
         onView(withText("Privacy")).perform(click());
