@@ -53,7 +53,7 @@ The Android build is being verified through GitHub Actions. A successful debug b
 
 ## Verified current state
 
-The Android app module has compiled successfully in GitHub Actions with `assembleDebug`. The workflow initializes Git using SHA-256 before checkout and installs Android API 35 plus build-tools 35.0.0. The run is a build check only; it is not a physical-device test or feature-completion sign-off.
+The Android app module has passed the GitHub Actions unit-test task and compiled successfully with `assembleDebug`. The workflow initializes Git using SHA-256 before checkout and installs Android API 35 plus build-tools 35.0.0. The latest recorded run also uploaded the APK artifact. This verifies the app's build and backup allow-list tests only; it is not a physical-device test or feature-completion sign-off.
 
 The local Data Manager now saves a versioned JSON file through Android's document picker and can restore supported local preferences from a selected backup. Restore validates each supported key and value range and never overwrites the current installation ID. This is separate from the original remote MainData / RPData service.
 
