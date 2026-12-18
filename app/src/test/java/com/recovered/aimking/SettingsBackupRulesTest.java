@@ -14,11 +14,17 @@ public class SettingsBackupRulesTest {
         assertTrue(SettingsBackupRules.accepts("lines_width", 5));
         assertTrue(SettingsBackupRules.accepts("break_games", 1));
         assertTrue(SettingsBackupRules.accepts("queue_tables_below_highest", 10));
+        assertTrue(SettingsBackupRules.accepts("queue_limit", 1000));
+        assertTrue(SettingsBackupRules.accepts("queue_limit_unit", "B"));
+        assertTrue(SettingsBackupRules.accepts("queue_selection_mode", "Random Tables"));
         assertFalse(SettingsBackupRules.accepts("lines_width", 0));
         assertFalse(SettingsBackupRules.accepts("lines_width", 11));
         assertFalse(SettingsBackupRules.accepts("break_games", 6));
         assertFalse(SettingsBackupRules.accepts("autoplay_spin", 20.5d));
         assertFalse(SettingsBackupRules.accepts("queue_limit", "10"));
+        assertFalse(SettingsBackupRules.accepts("queue_limit", 1001));
+        assertFalse(SettingsBackupRules.accepts("queue_limit_unit", "T"));
+        assertFalse(SettingsBackupRules.accepts("queue_selection_mode", "Lowest Table"));
     }
 
     @Test public void acceptsOnlyRecoveredChoiceValues() {
