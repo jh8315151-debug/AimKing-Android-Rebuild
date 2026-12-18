@@ -96,6 +96,13 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (prefs != null && "Lines".equals(currentTab)) {
+            show("Lines");
+        }
+    }
+
     private TextView text(String value, int size, boolean bold) {
         TextView t = new TextView(this);
         t.setText(value); t.setTextColor(Color.WHITE); t.setTextSize(size);
