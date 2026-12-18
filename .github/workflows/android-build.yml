@@ -7,6 +7,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: aimking-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Unit tests and APK build
@@ -16,7 +20,7 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
