@@ -243,7 +243,7 @@ public class MainActivity extends Activity {
             }
             toggle("break_random_mode", "Random Mode", false);
             choice("break_shot_style", "Shot Style", new String[]{"Classic Soft Legacy", "Random (Multiple Styles)"}, "Classic Soft Legacy");
-            note("These settings are stored locally. The protected shot planner and game input are not implemented.");
+            note("Break-shot preferences are saved locally. Manual Shot Lab provides offline direct-shot geometry; automatic break detection, shot selection and game input are not connected.");
         }
     }
 
@@ -425,7 +425,7 @@ public class MainActivity extends Activity {
                 section("How do I log in with Google Play or Facebook?");
                 note("Those original sign-in paths are unavailable here. Do not enter account passwords into an unconnected screen.");
                 section("Do Aim Lines, AutoPlay, AutoQueue or Speed Mode run?");
-                note("Not yet. Their controls save local preferences only. The game-engine integration is still missing.");
+                note("Live Aim Lines, AutoPlay, AutoQueue execution and Speed Mode are not connected to the game. Manual Shot Lab is available as a separate offline direct-shot calculator.");
                 section("Can I restore the original Data Manager records?");
                 note("No. The current Data Manager backs up this reconstruction's preferences only; it cannot read original MainData/RPData/NoRecord data.");
                 section("Need account or purchase help?");
