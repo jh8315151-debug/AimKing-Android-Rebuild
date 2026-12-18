@@ -710,82 +710,71 @@ public class MainActivity extends Activity {
         }
     }
     private void buildLocalAccount() {
-        LocalLicenseManager licenses = new LocalLicenseManager(
-                getSharedPreferences("aimking_local_licenses", MODE_PRIVATE));
         section("Account & License");
-        note(licenses.isActivated()
-                ? "License status: ACTIVE on this installation"
-                : "License status: NOT ACTIVATED");
-        note("This is your replacement local license manager. It is separate from the original AimKing PAL account service.");
-
+        String deviceId = prefs.getString("installation_id", null);
+        if (deviceId == null) {
+            deviceId = UUID.randomUUID().toString();
+            prefs.edit().putString("installation_id", deviceId).apply();
+        }
+        final String installationId = deviceId;
+        TextView status = text("Checking online license status…", 14, true);
+        content.addView(status);
+        note("Licenses are checked by the AimKing licensing service. One license key can be bound to one installation.");
+        Button refresh = new Button(this);
+        refresh.setText("CHECK LICENSE STATUS");
+        refresh.setOnClickListener(v -> checkOnlineLicense(installationId, status, refresh));
+        content.addView(refresh);
         EditText keyInput = new EditText(this);
         keyInput.setSingleLine(true);
         keyInput.setHint("License key (XXXXX-XXXXX-XXXXX)");
         keyInput.setTextColor(Color.WHITE);
         keyInput.setHintTextColor(Color.LTGRAY);
-        keyInput.setInputType(InputType.TYPE_CLASS_TEXT
-                | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
+        keyInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         content.addView(keyInput);
-
         Button activate = new Button(this);
-        activate.setText("ACTIVATE LICENSE");
+        activate.setText("ACTIVATE ONLINE LICENSE");
         activate.setOnClickListener(v -> {
-            if (licenses.activateLicense(keyInput.getText().toString())) {
-                Toast.makeText(this, "License activated on this installation.",
-                        Toast.LENGTH_LONG).show();
-                show("Account");
-            } else {
-                Toast.makeText(this, "That key was not issued by this installation.",
-                        Toast.LENGTH_LONG).show();
-            }
+            String key = keyInput.getText().toString().trim();
+            if (key.isEmpty()) { Toast.makeText(this, "Enter your license key first.", Toast.LENGTH_LONG).show(); return; }
+            activate.setEnabled(false);
+            status.setText("Contacting licensing server…");
+            new Thread(() -> {
+                try {
+                    org.json.JSONObject result = SupabaseLicenseClient.activate(key, installationId);
+                    runOnUiThread(() -> {
+                        activate.setEnabled(true);
+                        if (result.optBoolean("ok", false)) {
+                            status.setText("License status: ACTIVE on this installation");
+                            Toast.makeText(this, "Online license activated.", Toast.LENGTH_LONG).show();
+                            keyInput.setText("");
+                        } else {
+                            String reason = result.optString("status", "activation_failed");
+                            status.setText("License status: " + reason.replace('_', ' '));
+                            Toast.makeText(this, "Activation failed: " + reason.replace('_', ' '), Toast.LENGTH_LONG).show();
+                        }
+                    });
+                } catch (Exception error) {
+                    runOnUiThread(() -> { activate.setEnabled(true); status.setText("Unable to contact licensing server."); Toast.makeText(this, "Network/configuration error. Try again when online.", Toast.LENGTH_LONG).show(); });
+                }
+            }).start();
         });
         content.addView(activate);
-
-        section("Owner Key Management");
-        EditText pinInput = new EditText(this);
-        pinInput.setSingleLine(true);
-        pinInput.setHint(licenses.hasOwnerPin() ? "Owner PIN (6–12 digits)" : "Create owner PIN (6–12 digits)");
-        pinInput.setTextColor(Color.WHITE);
-        pinInput.setHintTextColor(Color.LTGRAY);
-        pinInput.setInputType(InputType.TYPE_CLASS_NUMBER
-                | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        content.addView(pinInput);
-
-        if (!licenses.hasOwnerPin()) {
-            Button setupPin = new Button(this);
-            setupPin.setText("SET OWNER PIN");
-            setupPin.setOnClickListener(v -> {
-                String pin = pinInput.getText().toString();
-                if (licenses.setOwnerPin(pin)) {
-                    Toast.makeText(this, "Owner PIN created. Keep it private.",
-                            Toast.LENGTH_LONG).show();
-                    show("Account");
-                } else {
-                    Toast.makeText(this, "Use 6–12 digits. An owner PIN is already configured.",
-                            Toast.LENGTH_LONG).show();
-                }
-            });
-            content.addView(setupPin);
-        } else {
-            Button generate = new Button(this);
-            generate.setText("GENERATE NEW LICENSE KEY");
-            generate.setOnClickListener(v -> {
-                String key = licenses.issueLicense(pinInput.getText().toString());
-                if (key == null) {
-                    Toast.makeText(this, "Incorrect owner PIN.", Toast.LENGTH_LONG).show();
-                    return;
-                }
-                ((android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE))
-                        .setPrimaryClip(ClipData.newPlainText("New AimKing license key", key));
-                note("New key: " + key + "\nCopied to clipboard. Store it safely; it is only redeemable on this installation.");
-                Toast.makeText(this, "New license key copied.", Toast.LENGTH_LONG).show();
-            });
-            content.addView(generate);
-        }
-        note("Issued keys on this installation: " + licenses.issuedCount());
-        note("Local-only limitation: issued keys are stored on this phone and cannot activate another phone. Clearing app data removes this local license store. This is not a secure remote licensing service and does not unlock the original AimKing app.");
+        note("Owner license issuance is managed in the Supabase database, not generated locally in this app. Never place a Supabase service-role key in the APK.");
+        checkOnlineLicense(installationId, status, refresh);
     }
 
+    private void checkOnlineLicense(String installationId, TextView status, Button refresh) {
+        refresh.setEnabled(false);
+        status.setText("Checking online license status…");
+        new Thread(() -> {
+            try {
+                org.json.JSONObject result = SupabaseLicenseClient.check(installationId);
+                runOnUiThread(() -> { refresh.setEnabled(true); status.setText(result.optBoolean("ok", false) ? "License status: ACTIVE on this installation" : "License status: NOT ACTIVATED"); });
+            } catch (Exception error) {
+                runOnUiThread(() -> { refresh.setEnabled(true); status.setText("License status: UNKNOWN (server unavailable)"); });
+            }
+        }).start();
+    }
     private static final int REQUEST_OVERLAY_PERMISSION = 4502;
 
     private void requestAimLineOverlay() {
