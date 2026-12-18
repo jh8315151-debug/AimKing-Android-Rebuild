@@ -7,13 +7,14 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 | Area | Current implementation | Verification boundary |
 |---|---|---|
 | Android app | Native Android application module and launcher | Compiles with the CI workflow; no physical-device validation yet |
-| Navigation | Home, Lines, AutoPlay, AutoQueue, Account, Speed, Devices, Data, Premium, FAQ | Navigable reconstructed screens; not yet a pixel-identical restoration |
+| Navigation | Direct top navigation for Home, Lines, AutoPlay, AutoQueue, Account, Speed, Devices, Data, Premium, FAQ | Navigable reconstructed screens; not yet a pixel-identical restoration |
 | Local preferences | Switches, sliders and choice controls persist using Android SharedPreferences | Local state only |
 | Device Manager | Stable local installation UUID, device/Android details, copy ID, share device details | Shared identifier is not the original encrypted FCode; no remote login, registration, revocation, or device-limit enforcement |
 | Data Manager | Versioned JSON export via document picker; restore validates known keys and ranges and preserves the current installation ID | Reconstruction preferences only; not original MainData/RPData records |
 | Premium / Reseller | Recovered reference labels and explanatory UI | No checkout, payment, reseller submission, or entitlement service |
 | FAQ / Help | Answers recovered Google/Facebook login and VIP questions and states unavailable integrations | Informational only; no account or payment service is connected |
-| Manual Shot Lab | User-adjustable cue/object coordinates, direct-shot ranking, collision-free candidate selection, and a drawn table path | Offline calculator only; no automatic screen recognition or game overlay |\n| Shot geometry | Direct-shot ghost-ball geometry and obstruction checks | Unit-tested supplied coordinates; banks, spin and ball physics are not modeled |\n| AutoQueue policy | Pure table selection and affordability policy for supplied balance/table data | Unit-tested policy only; not connected to live balance, unlocked tables or matchmaking |\n| CI | GitHub Actions SHA-256 checkout, Android API 35 SDK setup, Gradle unit tests and APK artifact upload in a build job; emulator UI tests run separately | Emulator failure no longer prevents APK build/upload; latest run must be checked for its actual result |
+| Manual Shot Lab | User-adjustable cue/object coordinates, draggable cue/object balls, direct-shot ranking, collision-free candidate selection, and a drawn table path | Offline calculator only; no automatic screen recognition or game overlay |
+| Shot geometry | Direct-shot ghost-ball geometry and obstruction checks | Unit-tested supplied coordinates; banks, spin and ball physics are not modeled |\n| AutoQueue policy | Pure table selection and affordability policy for supplied balance/table data | Unit-tested policy only; not connected to live balance, unlocked tables or matchmaking |\n| CI | GitHub Actions SHA-256 checkout, Android API 35 SDK setup, Gradle unit tests and APK artifact upload in a build job; emulator UI tests run separately | Emulator failure no longer prevents APK build/upload; latest run must be checked for its actual result |
 
 ## Release-blocking work still missing
 
@@ -21,7 +22,7 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 |---|---|
 | Original account / license flow | Login, activation, registration and heartbeat integration with an authorized, functioning service; error and account-state handling |
 | Game integration | A documented, authorized interface to the target game, with version compatibility and a safe failure mode |
-| Aim Lines | Automatic game-state/ball tracking, integration overlay rendering, and screen-capture privacy controls | Manual Shot Lab is available offline; automatic tracking and cross-app overlay remain missing |
+| Aim Lines | Android FLAG_SECURE screen-capture protection for this app window; manual offline shot drawing | Automatic game-state/ball tracking and cross-app overlay remain missing |
 | AutoPlay | Real table/shot-state recognition, shot planning, spin/fast/break-shot logic and permitted input execution |
 | AutoQueue | Live game/table/coin state, queue limits, table selection, target-stop logic and safe queue execution |
 | Speed Mode | Authorized integration with the game engine that changes the actual speed state; a local switch is not enough |
@@ -33,7 +34,7 @@ This file is the release checklist for the clean-room reconstruction. A screen, 
 
 ## Integration constraints
 
-The recovered original app uses protected/native game components and separate account/data services. The repository currently does not contain the original native game engine, its source, server-side implementation, or authorized administrative access to the original services. The new Manual Shot Lab is an independent offline calculator and does not replace those integrations. Public client configuration or a visible endpoint is not equivalent to server access or permission to control a game service.
+The recovered original app uses protected/native game components and separate account/data services. The repository currently does not contain the original native game engine, its source, server-side implementation, or authorized administrative access to the original services. The new Manual Shot Lab is an independent offline calculator and does not replace those integrations. Hide Stream now applies FLAG_SECURE to this app window; it does not hide cross-app overlays. Public client configuration or a visible endpoint is not equivalent to server access or permission to control a game service.
 
 The missing game behaviors must be implemented against a documented, authorized game interface or independently supplied engine. They must not be simulated with local switches, hard-coded success responses, or a pretend demo game.
 
