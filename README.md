@@ -27,7 +27,7 @@ No preview APK should be presented as a completed release.
 
 ## Current status
 
-The native Android reconstruction, recovered settings screens, local backup/restore, direct-shot geometry, AutoQueue selection policy, and an offline Manual Shot Lab are present. The original live game integration and original account/data/payment services remain unavailable in this source tree.
+The native Android reconstruction, recovered settings screens, local backup/restore, direct-shot geometry, an offline AutoQueue table-selection preview, and an offline multi-ball Manual Shot Lab are present. The original live game integration and original account/data/payment services remain unavailable in this source tree.
 
 The original app's protected implementation and its server-side services are not assumed to be available. Any replacement integration must be independently implemented and clearly documented.
 
@@ -67,3 +67,8 @@ Open **Lines → Open Manual Shot Lab** to adjust the cue-ball and object-ball p
 ## Build pipeline
 
 The unit-test and APK-build job now runs separately from Android emulator UI tests. The debug APK artifact is uploaded when unit tests and APK assembly succeed even when the emulator job has an infrastructure failure. The emulator job still reports separately and must pass before claiming UI-test success.
+
+
+## Offline AutoQueue Table Preview
+
+Open **AutoQueue → Table Choice → Offline Table Selection Preview**. Enter the coin balance you see in the game and one table per line in the form `name,entry coins,unlocked`, for example `London,1000,true`. The preview uses the selected Highest Table / Random Tables policy and the configured coin-limit percentage to list eligible choices. It validates names, amounts, unlock flags, duplicate entries, and a maximum of 30 rows. The preview is manual only; it does not read game state, authenticate to a service, or join a match.
