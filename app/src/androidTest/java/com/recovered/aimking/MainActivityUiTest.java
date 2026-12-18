@@ -44,6 +44,8 @@ public class MainActivityUiTest {
     public void aimLinesDisplayAndPrivacyTabsOpen() {
         onView(withText("Lines")).perform(click());
         onView(withText("Enable Aim Lines")).check(matches(isDisplayed()));
+        onView(withText(containsString("manually adjustable line with two draggable handles")))
+                .check(matches(isDisplayed()));
         onView(withText("Privacy")).perform(click());
         onView(withText("Hide Stream")).check(matches(isDisplayed()));
         onView(withText("Show HideRecord")).check(matches(isDisplayed()));
