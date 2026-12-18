@@ -1,0 +1,156 @@
+package com.recovered.aimking;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.Switch;
+import android.widget.TextView;
+import android.content.SharedPreferences;
+
+public class MainActivity extends Activity {
+    private LinearLayout content;
+    private SharedPreferences prefs;
+    private final int bg = Color.rgb(15, 13, 24);
+    private final int panel = Color.rgb(31, 27, 45);
+    private final int accent = Color.rgb(177, 92, 255);
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        prefs = getSharedPreferences("aimking_settings", MODE_PRIVATE);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackgroundColor(bg);
+        TextView header = new TextView(this);
+        header.setText("AIMKING 3.6.8  •  RECONSTRUCTION");
+        header.setTextColor(Color.WHITE);
+        header.setTextSize(18);
+        header.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        header.setPadding(20, 24, 20, 18);
+        root.addView(header);
+        LinearLayout tabs = new LinearLayout(this);
+        tabs.setPadding(8, 0, 8, 8);
+        for (String tab : new String[]{"Home", "Lines", "AutoPlay", "AutoQueue", "Account"}) {
+            Button b = new Button(this);
+            b.setText(tab);
+            b.setTextSize(10);
+            b.setOnClickListener(v -> show(tab));
+            tabs.addView(b, new LinearLayout.LayoutParams(0, 48, 1));
+        }
+        root.addView(tabs);
+        ScrollView scroll = new ScrollView(this);
+        content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(16, 8, 16, 24);
+        scroll.addView(content);
+        root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        setContentView(root);
+        show("Home");
+    }
+
+    private TextView text(String value, int size, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(value); t.setTextColor(Color.WHITE); t.setTextSize(size);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setPadding(4, 12, 4, 8);
+        return t;
+    }
+    private void section(String title) {
+        TextView t = text(title, 17, true);
+        t.setTextColor(accent); content.addView(t);
+    }
+    private void note(String value) {
+        TextView t = text(value, 13, false);
+        t.setBackgroundColor(panel); t.setPadding(14, 14, 14, 14);
+        content.addView(t);
+    }
+    private void toggle(String key, String label, boolean defaultValue) {
+        Switch s = new Switch(this); s.setText(label); s.setTextColor(Color.WHITE);
+        s.setPadding(12, 12, 12, 12);
+        s.setChecked(prefs.getBoolean(key, defaultValue));
+        s.setOnCheckedChangeListener((button, checked) -> prefs.edit().putBoolean(key, checked).apply());
+        content.addView(s);
+    }
+    private void choice(String key, String label, String[] values, String fallback) {
+        section(label + "  •  " + prefs.getString(key, fallback));
+        LinearLayout row = new LinearLayout(this);
+        for (String value : values) {
+            Button b = new Button(this); b.setText(value); b.setTextSize(10);
+            b.setOnClickListener(v -> { prefs.edit().putString(key, value).apply(); show(currentTab); });
+            row.addView(b, new LinearLayout.LayoutParams(0, 48, 1));
+        }
+        content.addView(row);
+    }
+    private String currentTab = "Home";
+    private void show(String tab) {
+        currentTab = tab; content.removeAllViews();
+        switch (tab) {
+            case "Home":
+                section("Workspace");
+                note("This is the Android reconstruction foundation. Settings are saved locally. Game-engine and original service connections are not yet integrated.");
+                section("Recovered feature areas");
+                note("Speed Mode • Aim Lines • AutoPlay • AutoQueue • Device Manager • Data Manager • Premium / Reseller");
+                break;
+            case "Lines":
+                section("Aim Lines");
+                toggle("lines_enabled", "Enable Aim Lines", false);
+                toggle("lines_keep", "Keep Line", false);
+                toggle("lines_tracker", "Shot Tracker", false);
+                toggle("lines_hide_stream", "Hide Stream", false);
+                toggle("lines_hide_record", "Show HideRecord", false);
+                slider("lines_width", "Line Width", 1, 10, 5);
+                slider("lines_transparency", "Line Transparency", 0, 100, 0);
+                note("These controls currently save preferences only; they are not connected to a game overlay.");
+                break;
+            case "AutoPlay":
+                section("General");
+                toggle("autoplay_enabled", "Enable AutoPlay", false);
+                toggle("autoplay_pocket", "Pocket More Balls / Open Table", false);
+                toggle("autoplay_fast", "Fast Mode", false);
+                toggle("autoplay_global", "Enable Global Mode (Real Gesture)", false);
+                slider("autoplay_spin", "Random Spin", 0, 100, 20);
+                section("Break Shot");
+                toggle("break_enabled", "Enable Break Shot", false);
+                note("Preferences are stored locally. Game input and shot execution are not implemented yet.");
+                break;
+            case "AutoQueue":
+                section("AutoQueue");
+                toggle("autoqueue_enabled", "Enable AutoQueue", false);
+                choice("queue_game", "Game Type", new String[]{"8 Ball", "9 Ball", "Event"}, "8 Ball");
+                slider("queue_coin_limit", "Coin Limit (%)", 0, 100, 100);
+                slider("queue_max_coins", "Max Coins per Match (%)", 0, 100, 100);
+                toggle("queue_stop_target", "Stop at Coin Target", false);
+                slider("queue_limit", "Queue Limit", 1, 100, 10);
+                choice("queue_table_rule", "Table Selection", new String[]{"Highest", "Random", "No Limit"}, "Highest");
+                toggle("queue_victory_box", "Auto Open Victory Box", false);
+                note("Queue selection and game automation are not connected to the game.");
+                break;
+            case "Account":
+                section("Account & Device");
+                note("The original PAL account service and device-binding backend are not connected in this reconstruction.");
+                note("Do not enter original AimKing credentials here. No login or licensing endpoint is configured.");
+                break;
+        }
+    }
+    private void slider(String key, String label, int min, int max, int fallback) {
+        TextView title = text(label + ": " + prefs.getInt(key, fallback), 14, false);
+        content.addView(title);
+        SeekBar bar = new SeekBar(this); bar.setMax(max - min);
+        bar.setProgress(prefs.getInt(key, fallback) - min);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar b, int p, boolean user) {
+                int value = p + min; title.setText(label + ": " + value);
+                if (user) prefs.edit().putInt(key, value).apply();
+            }
+            public void onStartTrackingTouch(SeekBar b) {}
+            public void onStopTrackingTouch(SeekBar b) {}
+        });
+        content.addView(bar);
+    }
+}
