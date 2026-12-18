@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Iterator;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.HashMap;
 import org.json.JSONObject;
 import android.net.Uri;
 import android.widget.Toast;
@@ -136,6 +137,8 @@ public class MainActivity extends Activity {
     private String currentTab = "Home";
     private ShotCanvasView shotCanvasView;
     private TextView shotResultView;
+    private final Map<String, SeekBar> shotCoordinateBars = new HashMap<>();
+    private final Map<String, TextView> shotCoordinateLabels = new HashMap<>();
     private void subTabs(String page, String active, String[] labels) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -174,6 +177,8 @@ public class MainActivity extends Activity {
     }
 
     private void buildShotLab() {
+        shotCoordinateBars.clear();
+        shotCoordinateLabels.clear();
         section("Manual Shot Lab");
         note("Offline billiards calculator. Drag the white cue ball or yellow object ball on the table, or use the coordinate sliders. The best unobstructed direct shot is recalculated as you move a ball.");
         coordinateSlider("shot_cue_x", "Cue Ball X", 20, 980, 180);
@@ -229,8 +234,12 @@ public class MainActivity extends Activity {
         shotCanvasView.setOnBallMovedListener((ballId, x, y) -> {
             if ("cue".equals(ballId)) {
                 prefs.edit().putInt("shot_cue_x", x).putInt("shot_cue_y", y).apply();
+                syncShotCoordinateSlider("shot_cue_x", x, 20);
+                syncShotCoordinateSlider("shot_cue_y", y, 20);
             } else if ("object".equals(ballId)) {
                 prefs.edit().putInt("shot_object_x", x).putInt("shot_object_y", y).apply();
+                syncShotCoordinateSlider("shot_object_x", x, 20);
+                syncShotCoordinateSlider("shot_object_y", y, 20);
             } else if (ballId.startsWith("extra-")) {
                 try {
                     int index = Integer.parseInt(ballId.substring("extra-".length()));
@@ -273,6 +282,22 @@ public class MainActivity extends Activity {
             @Override public void onStopTrackingTouch(SeekBar seekBar) { }
         });
         content.addView(bar);
+        shotCoordinateBars.put(key, bar);
+        shotCoordinateLabels.put(key, title);
+    }
+
+    private void syncShotCoordinateSlider(String key, int value, int min) {
+        SeekBar bar = shotCoordinateBars.get(key);
+        TextView label = shotCoordinateLabels.get(key);
+        if (bar != null) bar.setProgress(value - min);
+        if (label != null) {
+            String name = key;
+            if ("shot_cue_x".equals(key)) name = "Cue Ball X";
+            else if ("shot_cue_y".equals(key)) name = "Cue Ball Y";
+            else if ("shot_object_x".equals(key)) name = "Object Ball X";
+            else if ("shot_object_y".equals(key)) name = "Object Ball Y";
+            label.setText(name + ": " + value);
+        }
     }
 
     private void updateShotPreview() {
