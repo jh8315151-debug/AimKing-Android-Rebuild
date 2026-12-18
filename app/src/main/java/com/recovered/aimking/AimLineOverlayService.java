@@ -54,13 +54,28 @@ public final class AimLineOverlayService extends Service {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (!Settings.canDrawOverlays(this)) {
+            prefs.edit().putBoolean("lines_enabled", false)
+                    .putBoolean("aim_line_overlay_running", false).apply();
             stopSelf();
             return START_NOT_STICKY;
         }
         startForeground(NOTIFICATION_ID, buildNotification());
-        if (!viewsAdded) addOverlayViews();
-        refreshLine();
-        return START_STICKY;
+        try {
+            if (!viewsAdded) addOverlayViews();
+            refreshLine();
+            prefs.edit().putBoolean("aim_line_overlay_running", true).apply();
+            return START_STICKY;
+        } catch (RuntimeException error) {
+            removeView(endHandle);
+            removeView(startHandle);
+            removeView(lineView);
+            viewsAdded = false;
+            prefs.edit().putBoolean("lines_enabled", false)
+                    .putBoolean("aim_line_overlay_running", false).apply();
+            stopForeground(true);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
     }
 
     private Notification buildNotification() {
@@ -203,6 +218,7 @@ public final class AimLineOverlayService extends Service {
         removeView(startHandle);
         removeView(lineView);
         viewsAdded = false;
+        if (prefs != null) prefs.edit().putBoolean("aim_line_overlay_running", false).apply();
         stopForeground(true);
         super.onDestroy();
     }
