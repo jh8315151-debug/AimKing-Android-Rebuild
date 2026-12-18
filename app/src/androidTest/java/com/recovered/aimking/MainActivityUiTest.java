@@ -8,6 +8,10 @@ import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
 import static androidx.test.espresso.matcher.ViewMatchers.withText;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import android.view.WindowManager;
 
 import androidx.test.ext.junit.rules.ActivityScenarioRule;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
@@ -99,6 +103,35 @@ public class MainActivityUiTest {
         onView(withText("Cue Ball X: 180")).check(matches(isDisplayed()));
         onView(withText("Find Best Direct Shot")).check(matches(isDisplayed()));
         onView(withText(containsString("Best shot: object"))).perform(scrollTo()).check(matches(isDisplayed()));
+    }
+
+    @Test
+    public void hideStreamBlocksCaptureOfThisAppsWindow() {
+        onView(withText("Lines")).perform(click());
+        onView(withText("Privacy")).perform(click());
+        onView(withText("Hide Stream")).perform(click());
+        activityRule.getScenario().onActivity(activity ->
+                assertTrue((activity.getWindow().getAttributes().flags
+                        & WindowManager.LayoutParams.FLAG_SECURE) != 0));
+
+        onView(withText("Hide Stream")).perform(click());
+        activityRule.getScenario().onActivity(activity ->
+                assertFalse((activity.getWindow().getAttributes().flags
+                        & WindowManager.LayoutParams.FLAG_SECURE) != 0));
+    }
+
+    @Test
+    public void allSecondarySectionsHaveDirectNavigation() {
+        onView(withText("Speed")).perform(click());
+        onView(withText("Enable Speed Mode")).check(matches(isDisplayed()));
+        onView(withText("Devices")).perform(click());
+        onView(withText("Copy Installation ID")).check(matches(isDisplayed()));
+        onView(withText("Data")).perform(click());
+        onView(withText("Save Settings Backup")).check(matches(isDisplayed()));
+        onView(withText("Premium")).perform(click());
+        onView(withText(containsString("Recovered original pricing labels"))).check(matches(isDisplayed()));
+        onView(withText("FAQ")).perform(click());
+        onView(withText("Google login failed?")).check(matches(isDisplayed()));
     }
 
     @Test
