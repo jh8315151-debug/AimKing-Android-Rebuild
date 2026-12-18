@@ -19,18 +19,13 @@ import android.content.ClipboardManager;
 import android.os.Build;
 import java.util.UUID;
 import java.util.Map;
-import org.json.JSONException;
 import org.json.JSONObject;
-import org.json.JSONArray;
 import android.net.Uri;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
 
 public class MainActivity extends Activity {
     private LinearLayout content;
@@ -352,85 +347,16 @@ public class MainActivity extends Activity {
     }
 
     private boolean applyBackupValue(SharedPreferences.Editor editor, String key, Object value) {
-        switch (key) {
-            case "lines_enabled":
-            case "lines_keep":
-            case "lines_tracker":
-            case "lines_hide_stream":
-            case "lines_hide_record":
-            case "autoplay_enabled":
-            case "autoplay_pocket":
-            case "autoplay_fast":
-            case "autoplay_global":
-            case "break_enabled":
-            case "break_random_mode":
-            case "autoqueue_enabled":
-            case "queue_stop_target":
-            case "queue_new_account":
-            case "queue_victory_box":
-            case "speed_enabled":
-                if (!(value instanceof Boolean)) return false;
-                editor.putBoolean(key, (Boolean) value);
-                return true;
-            case "lines_width":
-                return putIntInRange(editor, key, value, 1, 10);
-            case "lines_transparency":
-            case "autoplay_spin":
-            case "break_chance":
-            case "queue_coin_limit":
-            case "queue_max_coins":
-                return putIntInRange(editor, key, value, 0, 100);
-            case "break_games":
-                return putIntInRange(editor, key, value, 1, 5);
-            case "queue_limit":
-                return putIntInRange(editor, key, value, 1, 100);
-            case "queue_tables_below_highest":
-                return putIntInRange(editor, key, value, 0, 10);
-            case "queue_game":
-                if (!(value instanceof String)) return false;
-                String game = (String) value;
-                if (!("8 Ball".equals(game) || "9 Ball".equals(game) || "Event Table".equals(game))) return false;
-                editor.putString(key, game);
-                return true;
-            case "queue_table_rule":
-                if (!(value instanceof String)) return false;
-                String rule = (String) value;
-                if (!("Highest Table".equals(rule) || "Random Tables".equals(rule) ||
-                        "Maximum Table".equals(rule) || "No Limit".equals(rule))) return false;
-                editor.putString(key, rule);
-                return true;
-            case "break_how_often":
-                if (!(value instanceof String)) return false;
-                String frequency = (String) value;
-                if (!("By Game Count".equals(frequency) || "Chance (%)".equals(frequency))) return false;
-                editor.putString(key, frequency);
-                return true;
-            case "break_shot_style":
-                if (!(value instanceof String)) return false;
-                String style = (String) value;
-                if (!("Classic Soft Legacy".equals(style) || "Random (Multiple Styles)".equals(style))) return false;
-                editor.putString(key, style);
-                return true;
-            case "queue_selection_rule":
-                if (!"Highest, then lower".equals(value)) return false;
-                editor.putString(key, (String) value);
-                return true;
-            case "queue_selected_tables":
-                if (!(value instanceof String)) return false;
-                String selected = (String) value;
-                if (!("All".equals(selected) || "Clear".equals(selected))) return false;
-                editor.putString(key, selected);
-                return true;
-            default:
-                return false;
+        if (!SettingsBackupRules.accepts(key, value)) return false;
+        if (value instanceof Boolean) {
+            editor.putBoolean(key, (Boolean) value);
+        } else if (value instanceof Integer) {
+            editor.putInt(key, (Integer) value);
+        } else if (value instanceof String) {
+            editor.putString(key, (String) value);
+        } else {
+            return false;
         }
-    }
-
-    private boolean putIntInRange(SharedPreferences.Editor editor, String key, Object value, int min, int max) {
-        if (!(value instanceof Integer)) return false;
-        int number = (Integer) value;
-        if (number < min || number > max) return false;
-        editor.putInt(key, number);
         return true;
     }
 
