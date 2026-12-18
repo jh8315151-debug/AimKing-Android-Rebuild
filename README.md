@@ -27,7 +27,7 @@ No preview APK should be presented as a completed release.
 
 ## Current status
 
-This repository has been initialized. The Android application source, game integration, service integration, automated tests, and release workflow have not yet been migrated or recreated in this repository.
+The native Android reconstruction, recovered settings screens, local backup/restore, direct-shot geometry, AutoQueue selection policy, and an offline Manual Shot Lab are present. The original live game integration and original account/data/payment services remain unavailable in this source tree.
 
 The original app's protected implementation and its server-side services are not assumed to be available. Any replacement integration must be independently implemented and clearly documented.
 
@@ -49,7 +49,7 @@ Do not commit signing keys, passwords, API secrets, session tokens, or private u
 
 The initial native Android module now includes a launcher activity, persistent local settings for the reconstructed Lines / AutoPlay / AutoQueue controls, a Speed Mode reference screen, local installation identification, local settings export, and Premium / Reseller reference information. These local controls are not connected to the original protected game engine or original PAL/Firebase services and must not be represented as working in-game automation.
 
-The Android build is being verified through GitHub Actions. A successful debug build verifies compilation only; it does not establish game integration or release completeness.
+GitHub Actions now builds and uploads the debug APK in a dedicated job, independently from emulator UI tests. A successful debug build verifies compilation only; it does not establish game integration or release completeness.
 
 ## Verified current state
 
@@ -58,3 +58,12 @@ The Android app module has passed the GitHub Actions unit-test task and compiled
 The local Data Manager now saves a versioned JSON file through Android's document picker and can restore supported local preferences from a selected backup. Restore validates each supported key and value range and never overwrites the current installation ID. This is separate from the original remote MainData / RPData service.
 
 See [Feature Completion Matrix](docs/FEATURE-COMPLETION-MATRIX.md) for the exact boundary between completed local work and features still blocked on original game-engine or service integration.
+
+
+## Manual Shot Lab
+
+Open **Lines → Open Manual Shot Lab** to adjust the cue-ball and object-ball coordinates on a 1000 × 500 table. The app evaluates direct shots to six pockets, rejects obstructed paths, ranks the remaining candidates, and draws the top path. The four coordinates are saved in local settings and included in validated settings backups. This is an offline calculator; it does not capture the game screen, detect live balls, render over another app, or execute a shot.
+
+## Build pipeline
+
+The unit-test and APK-build job now runs separately from Android emulator UI tests. The debug APK artifact is uploaded when unit tests and APK assembly succeed even when the emulator job has an infrastructure failure. The emulator job still reports separately and must pass before claiming UI-test success.
