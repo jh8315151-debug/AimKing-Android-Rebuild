@@ -7,6 +7,8 @@ import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.text.InputType;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
@@ -23,6 +25,8 @@ import java.util.Iterator;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import org.json.JSONObject;
 import android.net.Uri;
 import android.widget.Toast;
@@ -410,7 +414,121 @@ public class MainActivity extends Activity {
             toggle("queue_victory_box", "Auto Open Victory Box", false);
             note("Costs cash. This preference does not open boxes or spend currency until a supported game integration exists.");
         }
+        buildQueuePlannerPreview();
         note("AutoQueue settings are stored locally. Table discovery, coin reads, matchmaking and queue execution are not connected to the game.");
+    }
+
+    private void buildQueuePlannerPreview() {
+        section("Offline Table Selection Preview");
+        note("Enter the table names, entry fees, and unlocked status you see in your game. This calculator only previews the selection policy; it never joins a match or reads your live balance.");
+
+        content.addView(text("Current coin balance", 14, false));
+        EditText balanceInput = new EditText(this);
+        balanceInput.setContentDescription("Queue preview balance");
+        balanceInput.setSingleLine(true);
+        balanceInput.setInputType(InputType.TYPE_CLASS_NUMBER);
+        balanceInput.setTextColor(Color.WHITE);
+        balanceInput.setHintTextColor(Color.LTGRAY);
+        balanceInput.setHint("Enter current coin balance");
+        content.addView(balanceInput);
+
+        content.addView(text("Table rows: name,entry coins,unlocked", 14, false));
+        EditText tableInput = new EditText(this);
+        tableInput.setContentDescription("Queue preview table data");
+        tableInput.setGravity(Gravity.TOP | Gravity.START);
+        tableInput.setMinLines(3);
+        tableInput.setMaxLines(7);
+        tableInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+        tableInput.setTextColor(Color.WHITE);
+        tableInput.setHintTextColor(Color.LTGRAY);
+        tableInput.setHint("One table per line, for example:\\nLondon,1000,true\\nMoscow,5000,false");
+        content.addView(tableInput, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView previewResult = text("Enter your values and tap Preview.", 14, true);
+        content.addView(previewResult);
+        Button preview = new Button(this);
+        preview.setText("Preview Table Selection");
+        preview.setAllCaps(false);
+        preview.setOnClickListener(v -> {
+            try {
+                String balanceText = balanceInput.getText().toString().trim();
+                if (balanceText.isEmpty()) throw new IllegalArgumentException("Enter your current coin balance.");
+                long balance = Long.parseLong(balanceText);
+                if (balance < 0) throw new IllegalArgumentException("Coin balance cannot be negative.");
+
+                List<QueueSelectionPlanner.TableOption> available = new ArrayList<>();
+                Set<String> ids = new HashSet<>();
+                String[] rows = tableInput.getText().toString().split("\\r?\\n");
+                for (String row : rows) {
+                    String line = row.trim();
+                    if (line.isEmpty()) continue;
+                    String[] fields = line.split(",", -1);
+                    if (fields.length != 3) {
+                        throw new IllegalArgumentException("Each row must be name,entry coins,unlocked.");
+                    }
+                    String id = fields[0].trim();
+                    if (id.isEmpty() || id.length() > 40) {
+                        throw new IllegalArgumentException("Table names must contain 1–40 characters.");
+                    }
+                    if (!ids.add(id)) throw new IllegalArgumentException("Duplicate table name: " + id);
+                    long entryCoins;
+                    try {
+                        entryCoins = Long.parseLong(fields[1].trim());
+                    } catch (NumberFormatException invalidCoins) {
+                        throw new IllegalArgumentException("Invalid entry coin amount for " + id + ".");
+                    }
+                    String unlockedText = fields[2].trim();
+                    if (!"true".equalsIgnoreCase(unlockedText)
+                            && !"false".equalsIgnoreCase(unlockedText)) {
+                        throw new IllegalArgumentException("Unlocked must be true or false for " + id + ".");
+                    }
+                    available.add(new QueueSelectionPlanner.TableOption(
+                            id, entryCoins, Boolean.parseBoolean(unlockedText)));
+                }
+                if (available.isEmpty()) throw new IllegalArgumentException("Enter at least one table row.");
+
+                boolean randomMode = "Random Tables".equals(
+                        prefs.getString("queue_selection_mode", "Highest Table"));
+                QueueSelectionPlanner.Mode mode = randomMode
+                        ? QueueSelectionPlanner.Mode.RANDOM_SELECTED
+                        : QueueSelectionPlanner.Mode.HIGHEST_THEN_LOWER;
+                Set<String> selected = new HashSet<>();
+                if (randomMode) {
+                    String savedSelection = prefs.getString("queue_selected_tables", "All");
+                    if ("All".equals(savedSelection)) {
+                        selected.addAll(ids);
+                    } else if (!"Clear".equals(savedSelection)) {
+                        for (String selectedId : savedSelection.split(",")) {
+                            if (!selectedId.trim().isEmpty()) selected.add(selectedId.trim());
+                        }
+                    }
+                }
+
+                List<QueueSelectionPlanner.TableOption> choices = QueueSelectionPlanner.select(
+                        available,
+                        balance,
+                        prefs.getInt("queue_max_coins", 100),
+                        0,
+                        mode,
+                        prefs.getInt("queue_tables_below_highest", 0),
+                        selected,
+                        System.currentTimeMillis());
+                if (choices.isEmpty()) {
+                    previewResult.setText("No eligible tables match this balance, unlock status, coin limit, and selection mode.");
+                } else {
+                    StringBuilder summary = new StringBuilder("Eligible tables (")
+                            .append(choices.size()).append("):");
+                    for (QueueSelectionPlanner.TableOption choice : choices) {
+                        summary.append('\\n').append("• ").append(choice.id)
+                                .append(" — ").append(choice.entryCoins).append(" coins");
+                    }
+                    previewResult.setText(summary.toString());
+                }
+            } catch (IllegalArgumentException error) {
+                previewResult.setText("Cannot preview: " + error.getMessage());
+            }
+        });
+        content.addView(preview);
     }
 
     private void numberStepper(String key, String label, int min, int max, int fallback) {
