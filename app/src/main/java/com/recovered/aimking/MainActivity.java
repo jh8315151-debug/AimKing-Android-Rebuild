@@ -363,8 +363,10 @@ public class MainActivity extends Activity {
             case "autoplay_fast":
             case "autoplay_global":
             case "break_enabled":
+            case "break_random_mode":
             case "autoqueue_enabled":
             case "queue_stop_target":
+            case "queue_new_account":
             case "queue_victory_box":
             case "speed_enabled":
                 if (!(value instanceof Boolean)) return false;
@@ -374,22 +376,50 @@ public class MainActivity extends Activity {
                 return putIntInRange(editor, key, value, 1, 10);
             case "lines_transparency":
             case "autoplay_spin":
+            case "break_chance":
             case "queue_coin_limit":
             case "queue_max_coins":
                 return putIntInRange(editor, key, value, 0, 100);
+            case "break_games":
+                return putIntInRange(editor, key, value, 1, 5);
             case "queue_limit":
                 return putIntInRange(editor, key, value, 1, 100);
+            case "queue_tables_below_highest":
+                return putIntInRange(editor, key, value, 0, 10);
             case "queue_game":
                 if (!(value instanceof String)) return false;
                 String game = (String) value;
-                if (!("8 Ball".equals(game) || "9 Ball".equals(game) || "Event".equals(game))) return false;
+                if (!("8 Ball".equals(game) || "9 Ball".equals(game) || "Event Table".equals(game))) return false;
                 editor.putString(key, game);
                 return true;
             case "queue_table_rule":
                 if (!(value instanceof String)) return false;
                 String rule = (String) value;
-                if (!("Highest".equals(rule) || "Random".equals(rule) || "No Limit".equals(rule))) return false;
+                if (!("Highest Table".equals(rule) || "Random Tables".equals(rule) ||
+                        "Maximum Table".equals(rule) || "No Limit".equals(rule))) return false;
                 editor.putString(key, rule);
+                return true;
+            case "break_how_often":
+                if (!(value instanceof String)) return false;
+                String frequency = (String) value;
+                if (!("By Game Count".equals(frequency) || "Chance (%)".equals(frequency))) return false;
+                editor.putString(key, frequency);
+                return true;
+            case "break_shot_style":
+                if (!(value instanceof String)) return false;
+                String style = (String) value;
+                if (!("Classic Soft Legacy".equals(style) || "Random (Multiple Styles)".equals(style))) return false;
+                editor.putString(key, style);
+                return true;
+            case "queue_selection_rule":
+                if (!"Highest, then lower".equals(value)) return false;
+                editor.putString(key, (String) value);
+                return true;
+            case "queue_selected_tables":
+                if (!(value instanceof String)) return false;
+                String selected = (String) value;
+                if (!("All".equals(selected) || "Clear".equals(selected))) return false;
+                editor.putString(key, selected);
                 return true;
             default:
                 return false;
