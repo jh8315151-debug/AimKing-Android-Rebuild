@@ -105,7 +105,108 @@ public class MainActivity extends Activity {
         }
         content.addView(row);
     }
+    private String linesSubTab = "Display";
+    private String autoPlaySubTab = "General";
     private String currentTab = "Home";
+    private void subTabs(String page, String active, String[] labels) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        for (String label : labels) {
+            Button button = new Button(this);
+            button.setText(label);
+            button.setAllCaps(false);
+            button.setAlpha(label.equals(active) ? 1.0f : 0.65f);
+            button.setOnClickListener(v -> {
+                if ("Lines".equals(page)) linesSubTab = label;
+                if ("AutoPlay".equals(page)) autoPlaySubTab = label;
+                show(page);
+            });
+            row.addView(button, new LinearLayout.LayoutParams(0, 48, 1));
+        }
+        content.addView(row);
+    }
+
+    private void buildAimLines() {
+        section("Aim Lines");
+        subTabs("Lines", linesSubTab, new String[]{"Display", "Privacy"});
+        if ("Display".equals(linesSubTab)) {
+            toggle("lines_enabled", "Enable Aim Lines", false);
+            toggle("lines_keep", "Keep Line", false);
+            toggle("lines_tracker", "Shot Tracker", false);
+            slider("lines_width", "Line Width (px)", 1, 10, 5);
+            slider("lines_transparency", "Line Transparency (%)", 0, 100, 0);
+        } else {
+            toggle("lines_hide_stream", "Hide Stream", false);
+            note("Hide overlays from screen capture.");
+            toggle("lines_hide_record", "Show HideRecord", false);
+            note("Show the recording privacy control.");
+        }
+        note("These are saved local preferences only. No game-state tracking or aim-line overlay is connected.");
+    }
+
+    private void buildAutoPlay() {
+        section("AutoPlay");
+        subTabs("AutoPlay", autoPlaySubTab, new String[]{"General", "Break Shot"});
+        if ("General".equals(autoPlaySubTab)) {
+            toggle("autoplay_enabled", "Enable AutoPlay", false);
+            note("Use the floating button to run or pause (game integration is not connected).");
+            toggle("autoplay_pocket", "Pocket More Balls / Open Table", false);
+            toggle("autoplay_fast", "Fast Mode", false);
+            toggle("autoplay_global", "Enable Global Mode (Real Gesture)", false);
+            slider("autoplay_spin", "Random Spin (%)", 0, 100, 20);
+        } else {
+            toggle("break_enabled", "Enable First Snooker Shot", false);
+            note("Applies only when you break.");
+            choice("break_how_often", "How Often", new String[]{"By Game Count", "Chance (%)"}, "By Game Count");
+            if ("By Game Count".equals(prefs.getString("break_how_often", "By Game Count"))) {
+                slider("break_games", "Games between uses (1–5)", 1, 5, 2);
+            } else {
+                slider("break_chance", "Chance per Break (%)", 0, 100, 50);
+            }
+            toggle("break_random_mode", "Random Mode", false);
+            choice("break_shot_style", "Shot Style", new String[]{"Classic Soft Legacy", "Random (Multiple Styles)"}, "Classic Soft Legacy");
+            note("These settings are stored locally. The protected shot planner and game input are not implemented.");
+        }
+    }
+
+    private void buildAutoQueue() {
+        section("AutoQueue");
+        toggle("autoqueue_enabled", "Enable AutoQueue", false);
+        choice("queue_game", "Game Type", new String[]{"8 Ball", "9 Ball", "Event Table"}, "8 Ball");
+        slider("queue_coin_limit", "Coin Limit", 0, 100, 100);
+        section("Table Choice / Rewards");
+        slider("queue_max_coins", "Max Coins per Match (%)", 0, 100, 100);
+        toggle("queue_stop_target", "Stop at Coin Target", false);
+        note("Finish the current match, then stop queueing.");
+        slider("queue_limit", "Queue Limit", 1, 100, 10);
+        choice("queue_table_rule", "Table Choice", new String[]{"Highest Table", "Random Tables", "Maximum Table", "No Limit"}, "Highest Table");
+        slider("queue_tables_below_highest", "Tables Below Highest", 0, 10, 0);
+        toggle("queue_new_account", "New Account", false);
+        section("Selection Rule");
+        choice("queue_selection_rule", "Selection Rule", new String[]{"Highest, then lower"}, "Highest, then lower");
+        note("Start from the highest unlocked table within your Coin Limit. Only available tables count; never goes below the lowest.");
+        section("Selected Tables");
+        Button allTables = new Button(this);
+        allTables.setText("All");
+        allTables.setOnClickListener(v -> {
+            prefs.edit().putString("queue_selected_tables", "All").apply();
+            show("AutoQueue");
+        });
+        Button clearTables = new Button(this);
+        clearTables.setText("Clear");
+        clearTables.setOnClickListener(v -> {
+            prefs.edit().putString("queue_selected_tables", "Clear").apply();
+            show("AutoQueue");
+        });
+        LinearLayout tableActions = new LinearLayout(this);
+        tableActions.addView(allTables, new LinearLayout.LayoutParams(0, 48, 1));
+        tableActions.addView(clearTables, new LinearLayout.LayoutParams(0, 48, 1));
+        content.addView(tableActions);
+        note("Current local selection: " + prefs.getString("queue_selected_tables", "All"));
+        toggle("queue_victory_box", "Auto Open Victory Box", false);
+        note("Costs cash. Queue selection and game automation are not connected to the game.");
+    }
+
     private void show(String tab) {
         currentTab = tab; content.removeAllViews();
         switch (tab) {
@@ -120,38 +221,13 @@ public class MainActivity extends Activity {
                 note("Speed Mode • Aim Lines • AutoPlay • AutoQueue • Device Manager • Data Manager • Premium / Reseller");
                 break;
             case "Lines":
-                section("Aim Lines");
-                toggle("lines_enabled", "Enable Aim Lines", false);
-                toggle("lines_keep", "Keep Line", false);
-                toggle("lines_tracker", "Shot Tracker", false);
-                toggle("lines_hide_stream", "Hide Stream", false);
-                toggle("lines_hide_record", "Show HideRecord", false);
-                slider("lines_width", "Line Width", 1, 10, 5);
-                slider("lines_transparency", "Line Transparency", 0, 100, 0);
-                note("These controls currently save preferences only; they are not connected to a game overlay.");
+                buildAimLines();
                 break;
             case "AutoPlay":
-                section("General");
-                toggle("autoplay_enabled", "Enable AutoPlay", false);
-                toggle("autoplay_pocket", "Pocket More Balls / Open Table", false);
-                toggle("autoplay_fast", "Fast Mode", false);
-                toggle("autoplay_global", "Enable Global Mode (Real Gesture)", false);
-                slider("autoplay_spin", "Random Spin", 0, 100, 20);
-                section("Break Shot");
-                toggle("break_enabled", "Enable Break Shot", false);
-                note("Preferences are stored locally. Game input and shot execution are not implemented yet.");
+                buildAutoPlay();
                 break;
             case "AutoQueue":
-                section("AutoQueue");
-                toggle("autoqueue_enabled", "Enable AutoQueue", false);
-                choice("queue_game", "Game Type", new String[]{"8 Ball", "9 Ball", "Event"}, "8 Ball");
-                slider("queue_coin_limit", "Coin Limit (%)", 0, 100, 100);
-                slider("queue_max_coins", "Max Coins per Match (%)", 0, 100, 100);
-                toggle("queue_stop_target", "Stop at Coin Target", false);
-                slider("queue_limit", "Queue Limit", 1, 100, 10);
-                choice("queue_table_rule", "Table Selection", new String[]{"Highest", "Random", "No Limit"}, "Highest");
-                toggle("queue_victory_box", "Auto Open Victory Box", false);
-                note("Queue selection and game automation are not connected to the game.");
+                buildAutoQueue();
                 break;
             case "Speed":
                 section("Speed Mode");
