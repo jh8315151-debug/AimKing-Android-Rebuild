@@ -6,6 +6,21 @@ final class SettingsBackupRules {
 
     static boolean accepts(String key, Object value) {
         if (key == null) return false;
+        if ("shot_extra_count".equals(key)) return isIntInRange(value, 0, 8);
+        if (key.startsWith("shot_extra_")) {
+            String[] parts = key.split("_");
+            if (parts.length == 4 && ("x".equals(parts[3]) || "y".equals(parts[3]))) {
+                try {
+                    int index = Integer.parseInt(parts[2]);
+                    return index >= 1 && index <= 8
+                            && isIntInRange(value, "x".equals(parts[3]) ? 20 : 20,
+                                    "x".equals(parts[3]) ? 980 : 480);
+                } catch (NumberFormatException ignored) {
+                    return false;
+                }
+            }
+            return false;
+        }
         switch (key) {
             case "lines_enabled":
             case "lines_keep":
