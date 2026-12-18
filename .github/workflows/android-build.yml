@@ -15,6 +15,9 @@ jobs:
   build:
     name: Unit tests and APK build
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - name: Configure Git for SHA-256 repository
         run: git config --global init.defaultObjectFormat sha256
@@ -50,6 +53,9 @@ jobs:
     name: Android emulator UI tests
     needs: build
     runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - name: Configure Git for SHA-256 repository
         run: git config --global init.defaultObjectFormat sha256
