@@ -25,6 +25,8 @@ public class SettingsBackupRulesTest {
         assertTrue(SettingsBackupRules.accepts("shot_extra_count", 8));
         assertTrue(SettingsBackupRules.accepts("shot_extra_1_x", 390));
         assertTrue(SettingsBackupRules.accepts("shot_extra_8_y", 480));
+        assertTrue(SettingsBackupRules.accepts("line_start_x", 0));
+        assertTrue(SettingsBackupRules.accepts("line_end_y", 10000));
         assertFalse(SettingsBackupRules.accepts("lines_width", 0));
         assertFalse(SettingsBackupRules.accepts("lines_width", 11));
         assertFalse(SettingsBackupRules.accepts("break_games", 6));
@@ -42,6 +44,8 @@ public class SettingsBackupRulesTest {
         assertFalse(SettingsBackupRules.accepts("shot_extra_1_x", 981));
         assertFalse(SettingsBackupRules.accepts("shot_extra_1_y", 481));
         assertFalse(SettingsBackupRules.accepts("shot_extra_1_z", 300));
+        assertFalse(SettingsBackupRules.accepts("line_start_x", -1));
+        assertFalse(SettingsBackupRules.accepts("line_end_y", 10001));
     }
 
     @Test public void acceptsOnlyRecoveredChoiceValues() {
