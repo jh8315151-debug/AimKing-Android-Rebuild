@@ -185,6 +185,7 @@ public class MainActivity extends Activity {
                     } catch (JSONException error) {
                         note("Settings backup failed: " + error.getMessage());
                     }
+                });
                 content.addView(export);
                 note("This exports this reconstruction's local preferences only. It does not access or edit the original AimKing MainData / RPData records.");
                 break;
